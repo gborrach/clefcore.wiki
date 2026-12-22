@@ -13,8 +13,8 @@ the written bars once. For other export formats, `--unfold` expands the music wi
 the project. The `unfold` edit changes the score itself.
 
 - a repeat plays its section as many times as its end bar line says (2 unless given); an end
-  repeat with no start repeat goes back to the bar after the previous end repeat, or to the
-  first bar;
+  repeat with no start repeat goes back to the bar after the previous end repeat or run of voltas,
+  or to the first bar of the movement;
 - on pass n, the volta that holds n is played; a bar line that closes a volta repeats while a
   later volta of the same run is still to come;
 - D.C. goes back to the first bar and D.S. to the segno, once; after the jump, repeats are not
@@ -22,6 +22,11 @@ the project. The `unfold` edit changes the score itself.
 - "al Fine" stops at the bar marked Fine (plain D.C. and D.S. too, when there is a Fine), and
   "al Coda" goes from To Coda to the coda;
 - ties and slurs that the new order cuts are left out.
+
+The usual reading of an end repeat with no start sign differs from MuseScore's, which goes back to the
+last start sign or to the first bar, however far it is. With end repeats at bars 2 and 4, clefcore
+plays 1 2 1 2 3 4 3 4 and MuseScore 1 2 1 2 3 4 1 2 3 4. `check` warns about these repeats, and
+`repair repeat-start` adds the missing sign, after which both play the same.
 
 `align --unfold` and `fit --unfold` compare a performance that plays the repeats with the score as
 it is played; each bar of the report names the `written_bar` it plays.
@@ -75,6 +80,17 @@ note divides its length among them.
 Glissandos, accidentals on ornaments and the sound attributes of MusicXML (`steal-time-following`,
 `start-note`) do not change playback. Samples and nuances of a performer are outside clefcore.
 
+## Fermatas
+
+A fermata slows the tempo of every part, from its note or rest to the next note or rest of any part.
+The length becomes 2 times for `fermata`, 1.5 for `fermata-short` (the angled sign) and 3 for
+`fermata-long` (the square one), as in MuseScore 4. Where several meet, the longest counts. The
+positions of the notes in quarters do not change. `--without-fermatas` keeps the written tempo, in
+`export` to MIDI and in the audio of `view`. Breath marks and caesuras add no pause.
+
+A MIDI file holds the slower tempo as tempo changes, and importing it reads them as tempo marks.
+Export with `--without-fermatas` a MIDI file to read back as notation.
+
 ## MIDI events
 
 MIDI export skips cue notes. Pedal spans emit sustain controller CC64, with 127 at the start and 0 at the end. Use `unfold` to materialize the playback order in the score.
@@ -86,6 +102,8 @@ these. Without one, an `accent` adds 16 to the velocity of the dynamic and a `ma
 `staccato` note sounds for half its written length and a `staccatissimo` for a quarter. In a tie
 chain the first note sets the velocity and the last the length. MusicXML keeps a note's velocity
 in the note's `dynamics` attribute (a percentage of forte, velocity 90).
+
+When two voices tie into the same note, each voice starts its own sound, and both last to the end of that note.
 
 Related: [Model](Model.md) (`Head.velocity`), [Files](Files.md).
 
