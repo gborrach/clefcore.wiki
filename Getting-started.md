@@ -10,6 +10,9 @@ Install Clefcore from the repository root in a Python environment.
 python -m pip install .
 ```
 
+For a published alpha, use `python -m pip install --pre clefcore` in a fresh environment.
+Check the installed version with `clefcore --version`.
+
 Open an empty working directory and create a two-bar piano project.
 
 ```bash

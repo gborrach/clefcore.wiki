@@ -13,8 +13,7 @@ the project as needed. The constructors return a Project. Instance methods retur
 Run this script in an empty directory with clefcore installed.
 
 ```python
-from clefcore import Project
-from clefcore.interface.ops import ClefcoreError
+from clefcore import ClefcoreError, Project
 
 try:
     song = Project.new("song.clef", bars=2, parts="piano", author="user")
@@ -45,11 +44,23 @@ history information. `restore()` creates a version from an earlier state.
 Export format is inferred from the output extension unless `fmt` is given.
 Rendering and performance analysis may require optional dependencies.
 
+`Project` covers the common operations. The others, such as undo, redo, merge, join and overlay,
+and the options that `export`, `align`, `fit` and `import_file` leave out here, are functions of
+`clefcore.interface.ops`. They take the project's path and return the same dictionaries.
+
+```python
+from clefcore.interface import ops
+
+ops.undo("song.clef")
+ops.export("song.clef", "first-bar.musicxml", bars="1-1")
+```
+
 ## Errors
 
 Operations raise `ClefcoreError` on reported failures. Its `code` is the
-corresponding CLI exit code, `message` describes the failure, and
-`to_dict()` returns the JSON error response. Codes are 1 for invalid scores,
+corresponding CLI exit code, `message` describes the failure, `details` names the command of a
+batch that caused it, and `to_dict()` returns the JSON error response. The text of the exception
+holds the message, the command and the suggestion. An argument of the wrong type is bad input. Codes are 1 for invalid scores,
 2 for bad input, 3 for internal failure, 4 for missing components, 5 for
 conflicts and 6 for file errors.
 
@@ -73,6 +84,7 @@ See [CLI](CLI.md) and [Files](Files.md).
 | `edit(commands, dry_run=False, message='')` | apply edit commands as one atomic batch |
 | `unfold(dry_run=False, message='')` | write the repeats, voltas and jumps out in the order they are played |
 | `check()` | validate the score |
+| `repair(codes='', dry_run=False, message='')` | preview or apply targeted repairs for score diagnostics |
 | `align(performance='', parts='', version=None, match='')` | align a performance (MIDI; default: the stored one) with the score: notes paired, missing and extra, bar by bar, with tempo (the [align] extra) |
 | `fit(performance='', parts='', version=None)` | how well each bar's written rhythm explains the performance (default: the stored one); 1.0 is exact at a steady tempo (the [align] extra) |
 | `performance(source='', clear=False)` | store or inspect a performance, or remove it with clear=True |

@@ -77,9 +77,38 @@ An item is written as `clefcore write` reads it, plus:
   `"ids": "event-last"`;
 - `!whole` (a note that fills its bar), `!hidden`, and `!lyric:VERSE:SYLLABIC[:extend]:"text"`.
 
+Explicit ties at imported excerpt boundaries are retained in project history.
+The optional head properties `tie_stop` and `tie_open` record incoming and
+outgoing endpoints. Cleftext history items use `!tie-stop:N` and
+`!tie-open:N`, where N is the one-based head position in the chord.
+An outgoing endpoint without a destination is valid only at the score end.
+
 Spans, directions, tuplets, clefs and bar layout flags stay in the JSON structure. clefcore/1 and clefcore/2 convert into
 each other exactly. `clefcore export song.clef song.cleft` writes a `.cleft` file, and
 `clefcore import song.cleft new.clef` reads it back identically.
+
+## Compatibility
+
+These rules apply to the alpha and beta series. Back up projects before upgrading.
+
+**Supported files.** Each version reads the projects and `.cleft` files written by every version
+published on PyPI since 0.1.0a1, with the same notes, ids, history and tags. Files from
+unpublished builds are outside this guarantee. The test suite keeps projects written by each
+published version, together with the notes and ids that version read from them.
+
+**Newer files.** An earlier version may refuse a file that uses notation added later. For example,
+0.1.0a1 reports the history as damaged when a project from 0.1.0a2 holds open excerpt ties. The
+file is intact: open it with the version that wrote it or a later one. A project whose format
+number is unknown is refused before anything is written.
+
+**Migration.** Opening a project never rewrites it. The next saved version uses the current format
+and keeps earlier history as it was. `clefcore upgrade` rewrites older history chunks on request. It
+checks every version against its hash, keeps ids and tags, and changes nothing when repeated.
+A change that needs any other migration gets a new format number and an explicit command.
+
+**Deprecation.** Commands, options and Python or MCP names may change before 1.0. The changelog
+lists each removal or rename with its replacement. Where both can coexist, the old name keeps
+working for at least one published version.
 
 Related: [Model](Model.md), [Bar text](Bar-text.md).
 

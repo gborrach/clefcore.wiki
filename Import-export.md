@@ -7,7 +7,12 @@
 Create a project with `clefcore import SOURCE PROJECT`. MusicXML, compressed
 MusicXML (MXL), MIDI and cleftext (`.cleft`) are handled by the core.
 Other notation formats use the optional music21 import adapter. Printed
-scores in supported image or PDF formats require an installed Audiveris.
+scores in supported image or PDF formats require an installed Audiveris 5.4 or later.
+
+The MusicXML reader limits the input file, the uncompressed MXL container
+and the root XML document to 32 MiB each. For multi-movement MXL files,
+the combined score members also have a 32 MiB limit. Use self-contained
+packages. External links and nested opus documents are unsupported.
 
 MusicXML playback tempos (`<sound tempo="…"/>`) retain their timing without adding a printed
 metronome mark. Accompanying words remain visible. Single words elements retain their spacing,
@@ -17,7 +22,8 @@ including the original spelling of recognized dashed tempo lines such as `ritard
 
 | Format | Read | Write | What to expect |
 |---|---|---|---|
-| MusicXML | Core, including compressed MXL | Core, uncompressed XML | Exchange notation with an editor. Review the import report. |
+| MusicXML | Core | Core | Exchange notation with an editor. Review the import report. |
+| MXL | Core | Core | Compressed MusicXML. Keeps the boundaries between movements. |
 | MIDI | Core | Core | Performance and timing. Spelling, slurs and page layout cannot be recovered reliably. |
 | `.cleft` | Core | Core | Preserve the score and IDs without project history. |
 | Humdrum `**kern` | `[import]` | Core | Use `.krn` or `.kern` for export. |
@@ -54,6 +60,8 @@ clefcore export imported.clef score.mid
 ```
 
 Check the note F1 and the per-bar differences. A perfect note match alone cannot verify marks or layout.
+Simultaneous unisons in different voices or staves count as separate notes. MIDI import merges
+unisons that start and end together, so a comparison with MIDI counts those once.
 Inspect the import report for elements the score model cannot represent.
 Use `--strict` to refuse a lossy import. MIDI import defaults to
 `--quantize auto` to distinguish notated MIDI from a performance. Use
@@ -61,11 +69,27 @@ Use `--strict` to refuse a lossy import. MIDI import defaults to
 
 ## Output
 
-Export supports MusicXML, MIDI, kern, MEI and cleft. Use `--format` to
+`export`, `render`, `proof` and `align --match` replace an existing file of the same name, but
+never a project: a name ending in `.clef`, or a file that holds a project, is refused.
+
+Export supports MusicXML, MXL, MIDI, kern, MEI and cleft. Use `--format` to
 select the format explicitly when needed. `--parts` selects comma-separated
 part IDs and `--each` writes a file per part. `--unfold` writes repeat and
 jump order out. MIDI unfolds by default; `--as-written` plays the score
 once. See [Playback](Playback.md).
+
+`--bars 5-8` exports just those bars as an excerpt: the bars keep their
+numbers but the excerpt starts at tick 0, and the clef, meter, key and tempo
+in force at the opening are carried in. Ties are cut at the excerpt's edges by
+default; `--ties` keeps them open instead, so a note the excerpt opens on, tied
+from an earlier bar, is marked as receiving a tie and a tie running past the
+last bar keeps its start. An open tie still sounds its full length in MIDI.
+
+Humdrum `**kern` export writes lyrics in a `**text` spine per voice and verse;
+a melisma is a `__` under each note the syllable covers. Text directions, chord
+symbols, rehearsal marks, voltas and jumps have no encoding that renderers
+share, so they are kept as readable layout text (`!LO:TX`) above the staff
+rather than a token no renderer agrees on.
 
 `.cleft` is the lossless score text format and preserves IDs. Project history
 remains in the .clef project file. See [Files](Files.md).
@@ -76,6 +100,14 @@ remains in the .clef project file. See [Files](Files.md).
 IDs. `proof` produces A4 pages in PDF, SVG or PNG. Multiple SVG or PNG pages
 receive numbered filenames. Install the `render` extra for Verovio rendering.
 `proof --engine musescore` requires an installed MuseScore 4.
+
+## Multiple movements in compressed MusicXML
+
+Export to `.mxl` to keep movement boundaries. Each movement has its own file
+and local numbering. Bars preceding the first heading travel in a separate
+unnumbered prelude. Import reads the archive in manifest order and restores
+global bar addresses. Only score files inside the archive are supported.
+Missing members, external links, nested opuses and ambiguous joins are refused.
 
 <!-- pages -->
 

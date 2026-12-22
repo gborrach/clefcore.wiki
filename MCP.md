@@ -5,7 +5,7 @@
 <!-- /nav -->
 
 Run `clefcore mcp` as a local stdio server. The server exchanges JSON-RPC
-messages, one JSON object per line. Install clefcore in the environment used
+messages, one JSON object per line in UTF-8 on every system. Install clefcore in the environment used
 by the client. Use this entry in the client configuration.
 
 ```json
@@ -25,7 +25,11 @@ PATH. The default author is `agent:mcp`.
 
 ## Workflow
 
-Initialize the connection, list tools, then call `guide` for syntax.
+Initialize the connection, list tools, then call `guide` for syntax. With `list` set to true it
+names every tool, edit command and chapter in one line each. With `topic`, such as `slur` or
+`export`, it returns the syntax, options, accepted values, defaults and examples of one of them.
+Without arguments it returns the whole guide. The guide and the errors name tools and
+arguments, not command-line options.
 `new`, `open` or `import` selects the project for the session. Paths refer
 to the server's filesystem. Subsequent project tools use that selection.
 Edits are saved to the project file. Use `write` for bar text and `edit`
@@ -47,14 +51,30 @@ clefcore mcp <<'MESSAGES'
 MESSAGES
 ```
 
+## Tool hints
+
+Each tool declares what it does through the standard annotations, which a client may use when it
+asks for permission. `readOnlyHint` marks tools that write nothing. `destructiveHint` marks tools
+that can replace a file or stored data: `render`, `proof`, `export` and `align` (with `match`),
+`reference`, `performance`, `tag` and `compact`. Edits are not marked because every edit is a new version that `undo`
+and `restore` can take back. Every tool works on local files only. Arguments with fixed values
+list them as `enum` in the schema.
+
 ## Results and errors
+
+A failed `edit` or `write` changes nothing. Its error gives `command_index`, counted from 1, and
+`command`: the one that failed, or that made the result break a rule of the score.
+
+A result longer than 50,000 characters is cut after a whole line or item. The field `truncated`
+then says which field was cut, how much was kept and which argument asks for less, such as `bars`.
 
 A tool call returns text content containing a JSON object with `schema` and
 `ok`. Check `isError` on the tool result and `exit_code` in the error
 object. Application codes are 1 for invalid scores, 2 for bad input, 3 for
 internal errors, 4 for missing components, 5 for conflicts and 6 for file
 errors. JSON-RPC errors cover malformed requests and unknown methods or
-tools. Tool schemas from `tools/list` specify required arguments and types.
+tools. The server answers a malformed message with an error and keeps
+running. Tool schemas from `tools/list` specify required arguments and types.
 
 See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 
@@ -64,7 +84,7 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 
 | Tool | Required | Optional |
 |---|---|---|
-| `guide` | — | — |
+| `guide` | — | `topic` (string), `list` (boolean) |
 | `new` | `path` (string) | `meter` (string), `key` (string), `bars` (integer), `parts` (string), `pickup` (string), `tempo` (string), `title` (string), `subtitle` (string), `composer` (string), `arranger` (string), `lyricist` (string) |
 | `open` | `path` (string) | — |
 | `import` | `source` (string), `path` (string) | `strict` (boolean), `quantize` (string) |
@@ -82,14 +102,19 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `compare` | — | `reference` (string), `version` (integer) |
 | `apply_structure` | — | `reference` (string), `dry_run` (boolean) |
 | `check` | — | — |
+| `repair` | — | `codes` (string), `dry_run` (boolean), `message` (string) |
 | `render` | `output` (string) | `bars` (string), `parts` (string), `version` (integer) |
 | `proof` | `output` (string) | `parts` (string), `version` (integer), `engine` (string) |
-| `export` | `output` (string) | `format` (string), `parts` (string), `each` (boolean), `unfold` (boolean), `as_written` (boolean) |
+| `export` | `output` (string) | `format` (string), `parts` (string), `each` (boolean), `unfold` (boolean), `as_written` (boolean), `bars` (string), `ties` (boolean) |
 | `log` | — | `limit` (integer) |
 | `diff` | `a` (integer) | `b` (integer) |
-| `restore` | `version` (string) | — |
+| `restore` | `version` (integer or string) | — |
 | `undo` | — | — |
 | `redo` | — | — |
+| `merge` | `base` (string), `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `strict` (boolean), `message` (string) |
+| `invert` | `version` (integer) | `output` (string), `dry_run` (boolean), `message` (string) |
+| `join` | `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `message` (string) |
+| `overlay` | `a` (string), `b` (string) | `output` (string), `align` (string), `dry_run` (boolean), `message` (string) |
 | `find` | — | `pattern` (string), `pitch` (string), `mark` (string), `lyrics` (string), `out_of_range` (boolean), `text` (string), `bpm` (string), `tempo` (string), `range` (string) |
 | `summary` | — | `part` (string) |
 | `tag` | `name` (string) | `version` (integer) |

@@ -19,8 +19,12 @@ clefcore check song.clef
 clefcore export song.clef song.musicxml
 ```
 
-Use `clefcore COMMAND --help` for argument syntax and `clefcore guide` for
-[bar text](Bar-text.md) and [edit commands](Commands.md). Project commands
+Use `clefcore guide --list` to see every operation and edit command in one line each, and
+`clefcore guide NAME` for the options, accepted values and examples of one of them, such as
+`clefcore guide export` or `clefcore guide slur`. Add `--json` for structured data.
+`clefcore help COMMAND` shows the same page as `clefcore COMMAND --help`. `clefcore guide`
+prints everything, including [bar text](Bar-text.md) and [edit commands](Commands.md). A
+misspelled name returns the closest matches and the query to run next. Project commands
 usually take the .clef path first. `show --ids` includes identifiers, `--marks`
 includes separate directions and spans, and `--concert` displays sounding pitch.
 Write using written pitch.
@@ -28,7 +32,7 @@ Write using written pitch.
 ## Editing and output
 
 `write` replaces the specified voices in each bar. Supply lines as arguments,
-through standard input, or with `-`. `--fill` fills gaps with rests.
+through standard input, or with `-`. Piped text and redirected output are UTF-8 on every system. `--fill` fills gaps with rests.
 `edit` accepts one command per line, including via `--file`. A batch is applied
 atomically. Use `--dry-run` to preview supported edits and `--message` to
 annotate a version. Set `--author` on editing commands or use
@@ -36,8 +40,9 @@ annotate a version. Set `--author` on editing commands or use
 
 Add `--json` to a project command for a JSON response with `schema` and `ok`.
 Successful responses contain operation-specific fields. Failures contain
-`error` and `exit_code`, with additional details when available. Argument
-parser errors are reported by argparse.
+`error` and `exit_code`. A failed batch adds `command_index` and `command`, the command that failed
+or that made the result invalid, and `suggestion` or `errors` when they help. When the command line
+itself is not valid, standard error explains it and the exit code is 2.
 
 ## Exit codes
 
@@ -46,7 +51,7 @@ parser errors are reported by argparse.
 | 0 | Success |
 | 1 | Invalid score |
 | 2 | Bad input |
-| 3 | Build or internal failure |
+| 3 | The output cannot be built, or an internal error |
 | 4 | Missing optional component |
 | 5 | Conflict |
 | 6 | File error |
@@ -62,7 +67,7 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 
 | Command | Arguments and options | Purpose |
 |---|---|---|
-| `guide` | — | workflow and syntax for agents |
+| `guide` | `[topic]` `--list` | workflow and syntax for agents, or one command or topic |
 | `new` | `file` `--meter` `--key` `--bars` `--parts` `--pickup` `--tempo` `--title` `--subtitle` `--composer` `--arranger` `--lyricist` `--author` | create a project file (.clef) with empty bars |
 | `import` | `source` `file` `--strict` `--quantize` `--author` | create a project from a MusicXML, MXL or MIDI file (a performance is quantised) |
 | `info` | `file` | parts, bars, meters, keys and tempos |
@@ -79,14 +84,19 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `compare` | `file` `[reference]` `--at` | differences from a reference (MusicXML, MXL, notated MIDI or a .clef project; default: the stored reference) |
 | `apply-structure` | `file` `[reference]` `--dry-run` `--author` | copy keys, meters, tempo and rehearsal marks, repeats, voltas, jumps and part groups from a reference with the same bars (default: the stored reference) |
 | `check` | `file` | validate the score |
+| `repair` | `file` `[codes]` `--dry-run` `--message` `-m` `--author` | preview or apply targeted repairs for score diagnostics |
 | `render` | `file` `out` `--bars` `--parts` `--at` | draw bars as SVG or PNG with Verovio (the [render] extra); in SVG note heads keep their ids |
 | `proof` | `file` `out` `--parts` `--at` `--engine` | the whole score as A4 pages: one PDF, or one PNG or SVG a page (the [render] extra) |
-| `export` | `file` `out` `--format` `--parts` `--each` `--unfold` `--as-written` | export the score or some of its parts; formats: musicxml, midi, kern, cleft, mei (by extension or --format) |
+| `export` | `file` `out` `--format` `--parts` `--each` `--unfold` `--as-written` `--bars` `--ties` | export the score or some of its parts; formats: musicxml, mxl, midi, kern, cleft, mei (by extension or --format) |
 | `log` | `file` `--limit` | list versions, newest first |
 | `diff` | `file` `a` `[b]` | bars and marks that differ between versions a and b (default: current) |
 | `restore` | `file` `n` `--author` | make an earlier version current (as a new version) |
 | `undo` | `file` `--author` | go back one step (as a new version); repeat to go further back |
 | `redo` | `file` `--author` | go forward again after undo |
+| `merge` | `base` `a` `b` `--output` `--dry-run` `--strict` `--message` `-m` `--author` | merge two descendants of one score bar by bar, reporting conflicts |
+| `invert` | `file` `to` `--output` `--dry-run` `--message` `-m` `--author` | undo a batch from the scores: apply the inverse of the changes since a version |
+| `join` | `a` `b` `--output` `--dry-run` `--message` `-m` `--author` | join two independent scores end to end, the second following the first |
+| `overlay` | `a` `b` `--output` `--align` `--dry-run` `--message` `-m` `--author` | overlay two independent scores as separate parts on one shared timeline |
 | `find` | `file` `[pattern]` `--pitch` `--mark` `--lyrics` `--out-of-range` `--text` `--bpm` `--tempo` `--in` | find notes: a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
 | `summary` | `file` `[part]` | range, note counts, empty bars and dynamics per part |
 | `tag` | `file` `name` `[n]` | name a version (default: the current one) |
@@ -95,9 +105,12 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `upgrade` | `file` | rewrite the history of an older project in clefcore/2, keeping every version |
 | `flatten` | `file` `out` `--author` | write a new project with the current score as version 0, without the history |
 | `instruments` | — | list instrument names for --parts and `add instrument` |
+| `help` | `[topic]` | Show the options of a command, or the syntax of an edit command |
 | `mcp` | — | Start the [MCP server](MCP.md) over stdio |
 
 <!-- reference:end -->
+
+After compaction, undo and redo move to the adjacent retained version. Compaction preserves the active undo target and redo endpoint.
 
 <!-- pages -->
 

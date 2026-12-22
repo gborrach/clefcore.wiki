@@ -24,8 +24,8 @@ flowchart LR
 - bars are contiguous and fit their meter; short bars may occur anywhere;
 - voice 1 fills every bar, and any other voice fills the bars it appears in, without gaps or
   overlaps;
-- every length can be written as one note value, with dots and at most one level of nested
-  tuplets, and no event crosses a bar line;
+- every length can be written as one note value, with dots and nested tuplets to any depth,
+  and no event crosses a bar line;
 - a tie reaches the same pitch at the source event's end in the selected staff and voice.
   A tie can cross staves or voices when its destination is explicit;
 - spans start before they end, on existing staves, and slurs, glissandos and trill lines start

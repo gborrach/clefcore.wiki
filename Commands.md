@@ -75,7 +75,8 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | tempo-change line | `rit b15.1 b16.4`, `accel b3.1 b4.1`, `rall b30.1 b32.1`; between two tempo marks, MIDI changes the tempo on every beat and reaches the next mark on its beat (`tempo b15 96`, `rit b15.1 b16.4`, `tempo b17 60`); without a tempo mark after it, nothing changes |
 | ornament | `ornament b3.1 trill` (also mordent, upper-mordent, turn, inverted-turn); in a bar: `tr`, `mord`, `prall`, `turn`, `invturn` |
 | arpeggio | `arpeggio b3.1` on a chord, `arpeggio b3.1 up` or `down`; in a bar: `arp`, `arp-up`, `arp-down` |
-| tremolo on one note | `tremolo b3.1 3` (1 to 4 strokes); in a bar: `trem1` to `trem4` |
+| tremolo | `tremolo b3.1 3` on one note (1 to 4 strokes); `tremolo b3.1 b4.1 3` a two-note tremolo joining two notes of one voice (strokes default to 3); in a bar: `trem1` to `trem4` |
+| beam | `beam b3.1 b3.4` (beam those notes together, overriding the meter's grouping; it stays within one bar and one voice, and replaces any beam it overlaps) |
 | breath mark, caesura | `breath b4.4`, `caesura b8.4` (after that note or rest); in a bar: `breath`, `caes` |
 | let ring | `lv b2.1` (a tie into nothing); in a bar: `lv` |
 | fingering | `fingering b3.1:C5 2`, `fingering b3.1 off`; in a bar: `C5^2` |
@@ -111,7 +112,8 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | hairpin | `cresc b1.1 b2.3`, `dim b3.1 b4.end`; MIDI spreads the change of loudness over the notes, from the dynamic where the hairpin starts to the first dynamic at or after its end (`dyn b1.1 p`, `cresc b1.1 b1.3`, `dyn b2.1 f`); without a dynamic after it, nothing changes |
 | articulation | `mark b3.1:E5 stacc acc`, `unmark b3.1 stacc`, `mark b4.3 ferm`, `mark b2.1 cue` (a small note that is not played) |
 | slur | `slur R1/b1.1 b2.3` (first and last note of one voice); `slur R1/b4.1 L1/b4.3` ends in another staff or voice. Use `from-grace` or `to-grace` for a preceding grace group |
-| chord symbol | `chord symbol b1.1 Dm7`, `chord symbol b2.3 Bb7/D`, `chord symbol b5.1 N.C.` (root, then m, 7, maj7, m7, dim, dim7, m7b5, aug, 6, m6, 9, sus2, sus4, ...) |
+| chord symbol | `chord symbol b1.1 Dm7`, `chord symbol b2.3 Bb7/D`, `chord symbol b5.1 C7b9`, `chord symbol b5.2 N.C.` (root, then m, 7, maj7, m7, dim, dim7, m7b5, aug, 6, m6, 9, sus2, sus4, ...), then added or altered degrees (add9, b9, #11), then /BASS |
+| figured bass | `figured-bass b1.1 6 #4` (figures below the staff: each number is the interval above the bass note, optionally prefixed with #, b or n) |
 | pedal | `pedal L/b1.1 b1.4` |
 | text | `text b1.1 "dolce"`, `text piano.L/b5.1 "marcato"` (above the staff named) |
 | lyrics | `lyrics soprano/b1.1 "Sun- light on the wa- ter"` |
@@ -123,7 +125,7 @@ stops before the added rest. Later bars and tempo changes move with the music.
 |---|---|
 | bars | `insert bars 2 after b8`, `insert bars 1 before b1`, `insert bars 4 at end`, `delete bars b5-b6`, `copy b1-b4 to b9` |
 | pickup | `add pickup 1/4` (a quarter-note upbeat before bar 1) |
-| meter | `meter b1 3/4` (rebar up to the next meter change), `meter b1 3/4 --keep-bars` (retain bar lengths), `meter b1 3/4 --pad-bars` (fill short bars with rests, preserve the pickup and break ties across the new silence). Both flags refuse longer bars. Use `C` or `C\|` |
+| meter | `meter b1 3/4` (rebar up to the next meter change), `meter b1 3/4 --keep-bars` (retain bar lengths), `meter b1 3/4 --pad-bars` (fill short bars with rests, preserve the pickup and break ties across the new silence). Both flags refuse longer bars. Use `C`, `C\|` or additive groups like `3+2/8` |
 | key | `key b1 D`, `key b9 Bbm`, `key b1 -3` |
 | clef | `clef L/b5 treble`, `clef b3.3 bass` (treble, bass, alto, tenor, treble8vb, ...) |
 | tempo | `tempo b1 96`, `tempo b1 60 1/4. "Andante"` |
@@ -133,14 +135,15 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | repeat | `repeat b1-b8` (start and end repeat; `repeat b1-b8 3` is played three times) |
 | volta (ending) | `volta b7-b8 1`, `volta b9 2 --open` (`1,2` for several passes) |
 | jump or marker | `jump b1 segno`, `jump b12 coda`, `jump b8 fine`, `jump b11 tocoda`, `jump b16 ds-al-coda` (also dc, ds, dc-al-fine, dc-al-coda, ds-al-fine) |
-| unfold | `unfold` (repeats, voltas, D.C. and D.S. written out in the order they are played; new bars numbered from 1) |
+| movement | `movement b9 "Adagio"` (a movement begins at bar 9; each movement has its own heading and its bar numbering restarts there); `remove movement b9` |
+| unfold | `unfold` (repeats, voltas, D.C. and D.S. written out in the order they are played; new bars numbered from 1; each pass sings the verse matching it, falling back to the last verse at or before the pass) |
 | score text | `meta title "Waltz"`, `meta composer "Anon."` (title, subtitle, composer, arranger, lyricist) |
 
 ## Instruments
 
 | Action | Examples and behaviour |
 |---|---|
-| instruments | `add instrument clarinet-bb --name "Clarinet"`, `remove instrument clarinet`, `rename instrument violin "Violin I"`, `change instrument violin viola` (keeps the sound), `change instrument clarinet concert` (write sounding pitches and chord symbols, keep the instrument and playback), `move instrument flute before violin` (part groups keep their members), `duplicate instrument violin --name "Violin II"` |
+| instruments | `add instrument clarinet-bb --name "Clarinet"`, `remove instrument clarinet`, `rename instrument violin "Violin I"`, `change instrument violin viola` (keeps the sound), `change instrument violin/b3 clarinet-bb` (an instrument change within the part: the written notes stay, the instrument in effect changes from that bar), `change instrument clarinet concert` (write sounding pitches and chord symbols, keep the instrument and playback), `move instrument flute before violin` (part groups keep their members), `duplicate instrument violin --name "Violin II"` |
 | parts (older names) | `part add violin`, `part add clarinet-bb --id cl`, `part remove cl`, `part rename violin "Violin I"` |
 | part group | `group violin cello bracket "Strings"` (bracket, brace, line, square; `--no-barline`) |
 
