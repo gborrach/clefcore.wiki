@@ -40,7 +40,7 @@ an optional starting address. See [Bar text](Bar-text.md) and
 [Commands](Commands.md) for syntax.
 
 Read `info()`, `show()`, `describe()`, `log()` and `diff()` for score and
-history information. `restore()` creates a version from an earlier state.
+history information. `view()` returns the score's information by kind. `restore()` creates a version from an earlier state.
 Export format is inferred from the output extension unless `fmt` is given.
 Rendering and performance analysis may require optional dependencies.
 
@@ -54,6 +54,42 @@ from clefcore.interface import ops
 ops.undo("song.clef")
 ops.export("song.clef", "first-bar.musicxml", bars="1-1")
 ```
+
+## Information by kind
+
+A project keeps one score. `view` computes from it the kinds of information you ask for:
+
+| Kind | Holds |
+|---|---|
+| text | what is written, also when it is not printed: pitches and values, grace notes, rests, ties, marks, lyrics, dynamics, words, slurs, tuplets, keys, meters, tempos, repeats |
+| image | what is seen: note types and dots, places on the staff, accidentals, note heads, beams, signs, lyrics, words, slurs and other lines, clefs, key signatures as printed, bar lines, brackets, breaks |
+| audio | what is heard: MIDI pitches, start and length in quarters and seconds, velocities, the notes of grace notes and ornaments, tempo, programs, pedal |
+
+A trill on G4 is one note with the mark `trill` in text, the same note with the sign `trill` in image, and
+G4 A4 G4 A4… in audio, where each sound has the id of the written note and `"ornament": "trill"`. In image,
+`staff_position` is 0 on the bottom line, 1 in the space above it, and 8 on the top line.
+
+```python
+from clefcore import Project
+
+song = Project.new("waltz.clef", meter="3/4", bars=4)
+song.write("b1 | R1: 1 G4 1/4; 2 B4 1/4; 3 D5 1/4 | L1: 1 G2 1/2.")
+found = song.view("image,audio", "b1-b4", part="piano")
+heard = {note["id"]: note["seconds"] for note in found["audio"]["parts"][0]["notes"]}
+
+first = found["image"]["parts"][0]["notes"][0]["id"]       # change that note alone
+song.edit([f"pitch {first} A4", f"velocity {first} 90"])
+```
+
+A note has the same `id` in every kind, and in the MusicXML and SVG files Clefcore writes. Tied notes
+sound as one: `audio` gives the first id and the others in `tied`. Repeats are played, so a note can
+appear twice, unless `as_written=True`. Cue notes are not in `audio`, as in MIDI export, and
+`without_ornaments=True` leaves out what [grace notes and ornaments](Playback.md#grace-notes-and-ornaments) add. `start` and `length` are in quarters, and `value` is a note value as in [bar text](Bar-text.md).
+Positions on the page are in the SVG that `render` draws.
+
+After an import or an edit, `view` shows what the project holds, and an id from it names what to
+change. `clefcore guide view-and-change` lists the command for each kind of information. The command line and MCP have the same
+operation, `view`.
 
 ## Errors
 
@@ -79,6 +115,7 @@ See [CLI](CLI.md) and [Files](Files.md).
 | `show(bars='', **options)` | read bars as text |
 | `find(pattern='', **options)` | find notes: a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
 | `describe(bars='', **options)` | the score in full sentences, one paragraph a bar, for screen readers |
+| `view(kinds, bars='', **options)` | the score's information by kind, as JSON: text (notation), image (drawing), audio (sound) |
 | `write(text, fill=False, dry_run=False, message='')` | replace voices in bars with cleftext lines (one bar per line) |
 | `append(lane, text, start='', dry_run=False, message='')` | continue a voice; notes are split and tied across bar lines, bars are added |
 | `edit(commands, dry_run=False, message='')` | apply edit commands as one atomic batch |
@@ -91,7 +128,7 @@ See [CLI](CLI.md) and [Files](Files.md).
 | `reference(source='', clear=False)` | store or inspect a reference score, or remove it with clear=True |
 | `compare(reference='', version=None)` | differences from a reference (MusicXML, MXL, notated MIDI or a .clef project; default: the stored reference) |
 | `apply_structure(reference='', dry_run=False)` | copy keys, meters, tempo and rehearsal marks, repeats, voltas, jumps and part groups from a reference with the same bars (default: the stored reference) |
-| `export(out, fmt='')` | write the score to a file, inferring the format unless fmt is set |
+| `export(out, fmt='', **options)` | write the score to a file, inferring the format unless fmt is set |
 | `render(out, bars='', parts='', version=None)` | draw bars as SVG or PNG with Verovio (the [render] extra); in SVG note heads keep their ids |
 | `proof(out, parts='', version=None, engine='verovio')` | the whole score as A4 pages: one PDF, or one PNG or SVG a page (the [render] extra) |
 | `log(limit=20)` | list versions, newest first |
