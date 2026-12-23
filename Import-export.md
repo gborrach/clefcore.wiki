@@ -1,7 +1,7 @@
 # Import and export
 
 <!-- nav -->
-[Home](Home.md) · [Getting started](Getting-started.md) · [Commands](Commands.md) · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
+[Home](Home.md) · [Getting started](Getting-started.md) · [Bar text](Bar-text.md) · [Commands](Commands.md) · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
 <!-- /nav -->
 
 Create a project with `clefcore import SOURCE PROJECT`. MusicXML, compressed
@@ -9,19 +9,12 @@ MusicXML (MXL), MIDI and cleftext (`.cleft`) are handled by the core.
 Other notation formats use the optional music21 import adapter. Printed
 scores in supported image or PDF formats require an installed Audiveris 5.4 or later.
 
-The MusicXML reader limits the input file, the uncompressed MXL container
-and the root XML document to 32 MiB each. For multi-movement MXL files,
-the combined score members also have a 32 MiB limit. Use self-contained
-packages. External links and nested opus documents are unsupported.
-
-MusicXML playback tempos (`<sound tempo="…"/>`) retain their timing without adding a printed
-metronome mark. Accompanying words remain visible. Single words elements retain their spacing,
-including the original spelling of recognized dashed tempo lines such as `ritard.`.
-
 ## Choose a format
 
+<div align="center">
+
 | Format | Read | Write | What to expect |
-|---|---|---|---|
+|:---|:---|:---|:---|
 | MusicXML | Core | Core | Exchange notation with an editor. Review the import report. |
 | MXL | Core | Core | Compressed MusicXML. Keeps the boundaries between movements. |
 | MIDI | Core | Core | Performance and timing. Spelling, slurs and page layout cannot be recovered reliably. |
@@ -30,20 +23,7 @@ including the original spelling of recognized dashed tempo lines such as `ritard
 | MEI | `[import]` | `[render]` | Read through music21 and write through Verovio. |
 | ABC | `[import]` | — | Import a file or write a voice from ABC. |
 
-```mermaid
-flowchart LR
-    A[Source file] --> B[Read and report losses]
-    B --> C{Valid and accepted?}
-    C -->|Yes| D[New project]
-    C -->|No| E[Return diagnostics]
-    D --> F[Export selected parts]
-```
-
-MusicXML import keeps textual dynamic indications such as *sempre* and *sotto voce*
-as separate `other-dynamics` directions on their original staff. MusicXML export
-retains their text, including spaces, but may split a combined marking into
-separate directions. Only standard dynamic symbols affect MIDI velocity.
-`remove dyn` removes both kinds at the selected location.
+</div>
 
 ## Workflow
 
@@ -64,13 +44,68 @@ Simultaneous unisons in different voices or staves count as separate notes. MIDI
 unisons that start and end together, so a comparison with MIDI counts those once. `compare` reads
 written notes: a MIDI file that plays trills or grace notes differs from the score that holds the signs.
 Export with `--without-ornaments` a MIDI file to compare, or to read back as notation.
-Inspect the import report for elements the score model cannot represent. It also names the details
-that are dropped from a sign that is read, such as `turn slash`, `inverted-mordent long` or
-`glissando line-type dashed`, pitches rounded to a quarter tone (`microtone`), accidental signs of other
-microtonal systems, and the bars where one staff of a part has a key of its own.
-Use `--strict` to refuse a lossy import. MIDI import defaults to
+
+MIDI import defaults to
 `--quantize auto` to distinguish notated MIDI from a performance. Use
 `off` to disable performance quantization or a grid such as `1/16` to quantize a performance.
+
+## What an import keeps
+
+Import keeps the [choices about the look](Model.md#choices-about-the-look) that differ from the usual one, and
+MusicXML export writes them: the direction of a stem, the side of dynamics, words, hairpins, slurs and signs,
+dashed and dotted lines, tuplet brackets, and the colour of notes, words and lines. A file gives a direction to
+every stem. Import keeps it only where it differs from what the pitches and the voices give, so that the other
+stems follow their notes when you edit.
+
+MusicXML import keeps textual dynamic indications such as *sempre* and *sotto voce*
+as separate `other-dynamics` directions on their original staff. MusicXML export
+retains their text, including spaces, but may split a combined marking into
+separate directions. They affect MIDI velocity only when they have
+[a loudness of their own](Playback.md#dynamics-by-staff).
+`remove dyn` removes both kinds at the selected location.
+
+MusicXML playback tempos (`<sound tempo="…"/>`) retain their timing without adding a printed
+metronome mark. Accompanying words remain visible. Single words elements retain their spacing,
+including the original spelling of recognized dashed tempo lines such as `ritard.`.
+
+### What Clefcore does not understand
+
+A MusicXML file can hold elements that the score has no place for: bowings, strings, bracket lines, fret diagrams, a
+delayed turn, the slash of a turn, or elements of a later version of the format. Import keeps them beside the notes,
+rests, chord symbols and places they stand at, and MusicXML export writes them back. They are not music to
+Clefcore: `view FILE text` and `describe` give their names, playback ignores them, and MIDI and kern do not have them.
+
+They move with their notes in edits, copies, merges and joins. Some no longer make sense after a change, and are dropped:
+
+- what depends on the pitch, such as a string, a fret or a harmonic, when the note gets another sounding pitch, and a fret
+  diagram when its chord symbol changes. A new spelling of the same pitch keeps them;
+- a line, such as a bracket or a hammer-on, when one of its ends goes. Half a line is not copied;
+- the details of a sign, when you remove the sign, and a sign on a bar line, when the bar line goes.
+
+A note split into tied notes keeps them once. The answer to an edit names what was dropped, for example
+`violin/b1: string: it does not fit the new pitch`. An excerpt and written-out repeats leave out lines that they cut,
+without naming them. `remove kept violin/b1.1` removes what is kept at an address.
+
+## What an import loses
+
+The report names, under `not_represented`, what the score cannot hold, with the bars where it was. What Clefcore can write back
+is under `kept` (see [above](#what-clefcore-does-not-understand)) and is not lost. `--strict` refuses an import that loses something.
+
+<div align="center">
+
+| Group | Named in the report |
+|:---|:---|
+| Notes | Notes without a pitch, pitches rounded to a quarter tone (`microtone`), accidental signs of other microtonal systems, small or hidden notes |
+| Keys and meters | Keys written as single steps, modes other than major and minor, bars without a meter, bars where one staff of a part has a key of its own |
+| Bars and lines | Bar lines inside a bar or at its start, pedal signs of other kinds, details of a sign that is read, such as `wedge niente` |
+| Playback without a sign | `sound dynamics without a sign`, `swing`, `note time-only` |
+| Tempo | Tempo ranges, and signs that are there but not printed, such as `hidden tempo` |
+| The work | What the file says about the work and the score has no field for, such as its rights |
+
+</div>
+
+A note with a triple sharp or flat keeps its sound and takes a simpler spelling. Bookmarks and the page positions of elements
+are not kept. Fonts, positions and page layout are left out without naming them.
 
 ## Output
 
@@ -114,8 +149,15 @@ unnumbered prelude. Import reads the archive in manifest order and restores
 global bar addresses. Only score files inside the archive are supported.
 Missing members, external links, nested opuses and ambiguous joins are refused.
 
+## Limits
+
+The MusicXML reader limits the input file, the uncompressed MXL container
+and the root XML document to 32 MiB each. For multi-movement MXL files,
+the combined score members also have a 32 MiB limit. Use self-contained
+packages. External links and nested opus documents are unsupported.
+
 <!-- pages -->
 
 ---
 
-← [MCP](MCP.md) · [Documentation](Home.md) · [Model](Model.md) →
+← [MCP](MCP.md) · [Documentation](Home.md) · [Playback](Playback.md) →

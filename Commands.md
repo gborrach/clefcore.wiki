@@ -1,7 +1,7 @@
 # Commands
 
 <!-- nav -->
-[Home](Home.md) · [Getting started](Getting-started.md) · **Commands** · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
+[Home](Home.md) · [Getting started](Getting-started.md) · [Bar text](Bar-text.md) · **Commands** · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
 <!-- /nav -->
 
 Pass each edit as one quoted argument to `clefcore edit`. Commands in a batch run in order.
@@ -44,11 +44,15 @@ Multiple filters return any match, with all matching reasons on the same hit.
 Choose how to handle the music from the selected bar up to the next meter change.
 For example, consider two full bars of 2/4 changing to 3/4.
 
+<div align="center">
+
 | Command | Result |
-|---|---|
+|:---|:---|
 | `meter b1 3/4` | Redistribute the music across new barlines. The first beat of the second bar moves into the first bar. |
 | `meter b1 3/4 --keep-bars` | Keep both bars two quarters long under the new signature. |
 | `meter b1 3/4 --pad-bars` | Keep the original beats and add a quarter rest to each bar. The second bar starts one quarter later. |
+
+</div>
 
 Use one flag at a time. Both preserve bar numbering and layout and refuse bars
 longer than the requested meter. Padding leaves a pickup short, extends whole-bar
@@ -60,8 +64,10 @@ stops before the added rest. Later bars and tempo changes move with the music.
 
 ## Notes and rhythm
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | write a bar | `write b5 \| R1: 1 E5 1/2; 3 D5 1/2` (`write --fill ...` fills gaps) |
 | append to a voice | `append R1: E5 1/4; D5 1/4` or `append R1 from b5.3: ...` |
 | write ABC (needs music21) | `write soprano/b1-b4 abc: "E2 D2 C4 \| G6 E2 \| ..."` (meter and key from the score, L:1/8 unless given) |
@@ -77,8 +83,13 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | arpeggio | `arpeggio b3.1` on a chord, `arpeggio b3.1 up` or `down`; in a bar: `arp`, `arp-up`, `arp-down` |
 | tremolo | `tremolo b3.1 3` on one note (1 to 4 strokes); `tremolo b3.1 b4.1 3` a two-note tremolo joining two notes of one voice (strokes default to 3); in a bar: `trem1` to `trem4` |
 | beam | `beam b3.1 b3.4` (beam those notes together, overriding the meter's grouping; it stays within one bar and one voice, and replaces any beam it overlaps) |
-| breath mark, caesura | `breath b4.4`, `caesura b8.4` (after that note or rest); in a bar: `breath`, `caes` |
-| let ring | `lv b2.1` (a tie into nothing); in a bar: `lv` |
+| breath mark, caesura | `breath b4.4`, `caesura b8.4` (after that note or rest); other shapes: `breath b4.4 tick` (tick, upbow, salzedo), `caesura b8.4 thick` (thick, short, curved, single); in a bar: `breath`, `breath-tick`, `caes`, `caes-thick` |
+| let ring | `lv b2.1` (a tie into nothing; also `let-ring b2.1`); in a bar: `lv` |
+| stem | `stem b3.1 up` (up, down, none, double); it stays when the pitch changes; `stem b3.1 auto`: as the drawing program decides |
+| side of a sign or line | `place b3.1 stacc below`, `place dyn b1.1 above`, `place slur b1.1 below`, `place d000024 above`; `auto`: the usual side |
+| kind of line | `line slur b1.1 dashed` (solid, dashed, dotted, wavy; slurs, hairpins, glissandos), `line slur b1.1 auto` |
+| colour | `color b3.1 #C00000`, `color b3.1:E5 #C00000`, `color dyn b1.1 #0000C0`, `color b3.1 auto` |
+| tuplet bracket | `bracket b4.1 no` (the tuplet of the note there; yes, no, auto) |
 | fingering | `fingering b3.1:C5 2`, `fingering b3.1 off`; in a bar: `C5^2` |
 | velocity of a note | `velocity b3.1:E5 100` (1 to 127, as in MIDI; it overrides the dynamics), `velocity b3.1 off` (every note there); in a bar: `E5=100`, `C4+E4=90+G4` |
 | notehead | `notehead b3.1 diamond` (diamond, cross, x, slash, triangle, circle-x, paren), `notehead b3.1 off`; in a bar: `C5/diamond` |
@@ -91,24 +102,36 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | transpose | `transpose b1-b8 up M2`, `transpose violin/b1-b4 down P8` (P, M, m, A, d) |
 | octave | `octave up R1/b1-b4`, `octave down b5` |
 
+</div>
+
 ## Voices and chords
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | move to a voice or staff | `set voice b3.1 2`, `set staff R1/b3.1 L` (the target must be free there) |
 | chords and voices | `split chord b3.1` (the top note stays, the rest go to the next voice; `--voice N`), `swap voices R1 R2 in b1-b8`, `join voices R1 R2` (same rhythm only) |
 
+</div>
+
 ## Copy and paste
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | copy, cut, paste | `copy violin/b1-b4` (to the project's clipboard), `cut b3-b4` (leaves rests), `paste flute/b9`, `paste b9 --octave up`; pasting into a transposing instrument keeps the sound |
+
+</div>
 
 ## Marks and text
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
-| dynamic | `dyn b1.1 p` (pppp-ffff, mp, mf, sf, sfz, sffz, fp, sfp, rfz, fz); for one instrument or staff: `dyn violin/b1.1 pp`, `dyn piano.L/b3.1 sfz`. Add words with `dyn b1.1 --text "sotto voce"` and remove only those words with `remove dyn b1.1 --text`. Each staff plays its own dynamics (one with none follows the others); sf, sfz, fz, rf, rfz and sffz accent their notes only; fp, sfp and sfpp are loud on their notes, then soft |
+|:---|:---|
+| dynamic | `dyn b1.1 p` (pppppp-ffffff, mp, mf, sf, sfz, sffz, fp, sfp, rfz, fz); for one instrument or staff: `dyn violin/b1.1 pp`, `dyn piano.L/b3.1 sfz`. `dyn b1.1 p=40` plays it at velocity 40. Add words with `dyn b1.1 --text "sotto voce"` and remove only those words with `remove dyn b1.1 --text`. Each staff plays its own dynamics (one with none follows the others); sf, sfz, fz, rf, rfz and sffz accent their notes only; fp, sfp and sfpp are loud on their notes, then soft |
 | hairpin | `cresc b1.1 b2.3`, `dim b3.1 b4.end`; MIDI spreads the change of loudness over the notes, from the dynamic where the hairpin starts to the first dynamic at or after its end (`dyn b1.1 p`, `cresc b1.1 b1.3`, `dyn b2.1 f`); without a dynamic after it, nothing changes |
 | articulation | `mark b3.1:E5 stacc acc`, `unmark b3.1 stacc`, `mark b4.3 ferm` (`ferm-short` is the angled sign, `ferm-long` the square one), `mark b2.1 cue` (a small note that is not played) |
 | slur | `slur R1/b1.1 b2.3` (first and last note of one voice); `slur R1/b4.1 L1/b4.3` ends in another staff or voice. Use `from-grace` or `to-grace` for a preceding grace group |
@@ -117,12 +140,16 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | pedal | `pedal L/b1.1 b1.4` |
 | text | `text b1.1 "dolce"`, `text piano.L/b5.1 "marcato"` (above the staff named) |
 | lyrics | `lyrics soprano/b1.1 "Sun- light on the wa- ter"` |
-| remove a mark | `remove dyn b1.1`, `remove chord symbol b1.1`, `remove slur R1/b1.1`, `remove cresc b1.1`, `remove lyrics soprano/b5.1 --verse 2` (to the end of the voice), `remove lyric b5.1` (one syllable only), `remove rehearsal b9`, `remove group violin`, `remove repeat b1-b8`, `remove volta b7`, `remove jump b8 fine`; `remove s000025` removes the one mark, line or tuplet with that id in `clefcore view` |
+| remove a mark | `remove dyn b1.1`, `remove chord symbol b1.1`, `remove kept b1.1` (what an import kept there without understanding it), `remove slur R1/b1.1`, `remove cresc b1.1`, `remove lyrics soprano/b5.1 --verse 2` (to the end of the voice), `remove lyric b5.1` (one syllable only), `remove rehearsal b9`, `remove group violin`, `remove repeat b1-b8`, `remove volta b7`, `remove jump b8 fine`; `remove s000025` removes the one mark, line or tuplet with that id in `clefcore view` |
+
+</div>
 
 ## Bars and structure
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | bars | `insert bars 2 after b8`, `insert bars 1 before b1`, `insert bars 4 at end`, `delete bars b5-b6`, `copy b1-b4 to b9` |
 | pickup | `add pickup 1/4` (a quarter-note upbeat before bar 1) |
 | meter | `meter b1 3/4` (rebar up to the next meter change), `meter b1 3/4 --keep-bars` (retain bar lengths), `meter b1 3/4 --pad-bars` (fill short bars with rests, preserve the pickup and break ties across the new silence). Both flags refuse longer bars. Use `C`, `C\|` or additive groups like `3+2/8` |
@@ -130,7 +157,7 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | clef | `clef L/b5 treble`, `clef b3.3 bass` (treble, bass, alto, tenor, treble8vb, ...) |
 | tempo | `tempo b1 96`, `tempo b1 60 1/4. "Andante"` |
 | rehearsal mark | `rehearsal b9 A` |
-| bar line | `barline b8 double`, `barline b16 final` |
+| bar line | `barline b8 double`, `barline b16 final`, `barline b4 dashed` (also dotted, heavy, heavy-heavy, heavy-light, short, tick, none; `regular` for the plain line) |
 | short bar | `bar b8 length 3/4` (a short bar: a split bar, or before a repeat), `bar b8 length full`; `bar b8 count off` leaves the bar out of the printed bar numbers (addresses still count it), `bar b8 count on`; `bar b8 system-break on`, `bar b8 page-break on` (off removes each break) |
 | repeat | `repeat b1-b8` (start and end repeat; `repeat b1-b8 3` is played three times) |
 | volta (ending) | `volta b7-b8 1`, `volta b9 2 --open` (`1,2` for several passes) |
@@ -139,20 +166,31 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | unfold | `unfold` (repeats, voltas, D.C. and D.S. written out in the order they are played; new bars numbered from 1; each pass sings the verse matching it, falling back to the last verse at or before the pass) |
 | score text | `meta title "Waltz"`, `meta composer "Anon."` (title, subtitle, composer, arranger, lyricist) |
 
+</div>
+
 ## Instruments
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | transposition | `transposition trumpet Eb` (a written C sounds E♭, in the octave nearest to the usual sound of the instrument), `transposition horn down M9` (with the octave), `transposition horn sounding` (written as it sounds), `transposition horn off` (as the instrument again): what sounds stays, and the written notes and chord symbols follow; `transposition clarinet/b9 A` from a bar on: the written notes stay |
+| sound | `sound violin program 49 volume 80 pan -30` (the General MIDI program from 1 to 128, the volume from 0 to 100, the pan from -90 left to 90 right), `sound violin volume auto` or `sound violin auto` (as Clefcore plays the instrument), `sound violin/b9 program 46` from a bar on |
 | instruments | `add instrument clarinet-bb --name "Clarinet"`, `remove instrument clarinet`, `rename instrument violin "Violin I"`, `change instrument violin viola` (keeps the sound), `change instrument violin/b3 clarinet-bb` (an instrument change within the part: the written notes stay, the instrument in effect changes from that bar), `change instrument clarinet concert` (write sounding pitches and chord symbols, keep the instrument and playback), `move instrument flute before violin` (part groups keep their members), `duplicate instrument violin --name "Violin II"` |
 | parts (older names) | `part add violin`, `part add clarinet-bb --id cl`, `part remove cl`, `part rename violin "Violin I"` |
 | part group | `group violin cello bracket "Strings"` (bracket, brace, line, square; `--no-barline`) |
 
+</div>
+
 ## Composition aids
 
+<div align="center">
+
 | Action | Examples and behaviour |
-|---|---|
+|:---|:---|
 | composition aids | `augment b1-b2 to b5` (double lengths), `diminish b1-b4` (halve): lyrics, slurs, hairpins and dynamics move with the notes, and whole bars the result reaches are overwritten; `invert b1-b4 around E4` (diatonic, in the key; one axis for every voice, the first note by default); `retrograde b1-b4` (notes and articulations; slurs in the range are dropped). Ties cut by the edge of a range are dropped |
+
+</div>
 
 <!-- reference:end -->
 
@@ -171,4 +209,4 @@ See [Playback](Playback.md) for how marks affect MIDI and [Model](Model.md) for 
 
 ---
 
-← [Bar text](Bar-text.md) · [Documentation](Home.md) · [CLI](CLI.md) →
+← [Examples](Examples.md) · [Documentation](Home.md) · [Invariants](Invariants.md) →

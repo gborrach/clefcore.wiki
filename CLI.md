@@ -1,7 +1,7 @@
 # CLI
 
 <!-- nav -->
-[Home](Home.md) · [Getting started](Getting-started.md) · [Commands](Commands.md) · **CLI** · [Python API](Python-API.md) · [MCP](MCP.md)
+[Home](Home.md) · [Getting started](Getting-started.md) · [Bar text](Bar-text.md) · [Commands](Commands.md) · **CLI** · [Python API](Python-API.md) · [MCP](MCP.md)
 <!-- /nav -->
 
 Install the package with `python -m pip install .` from the repository root. The
@@ -46,8 +46,10 @@ itself is not valid, standard error explains it and the exit code is 2.
 
 ## Exit codes
 
+<div align="center">
+
 | Code | Meaning |
-|---|---|
+|:---|:---|
 | 0 | Success |
 | 1 | Invalid score |
 | 2 | Bad input |
@@ -55,6 +57,8 @@ itself is not valid, standard error explains it and the exit code is 2.
 | 4 | Missing optional component |
 | 5 | Conflict |
 | 6 | File error |
+
+</div>
 
 See [Files](Files.md) for storage and [Python API](Python-API.md) for programmatic use.
 
@@ -65,15 +69,17 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 
 <!-- reference:start -->
 
+<div align="center">
+
 | Command | Arguments and options | Purpose |
-|---|---|---|
+|:---|:---|:---|
 | `guide` | `[topic]` `--list` | workflow and syntax for agents, or one command or topic |
 | `new` | `file` `--meter` `--key` `--bars` `--parts` `--pickup` `--tempo` `--title` `--subtitle` `--composer` `--arranger` `--lyricist` `--author` | create a project file (.clef) with empty bars |
 | `import` | `source` `file` `--strict` `--quantize` `--author` | create a project from a MusicXML, MXL or MIDI file (a performance is quantised) |
 | `info` | `file` | parts, bars, meters, keys and tempos |
 | `show` | `file` `[bars]` `--part` `--ids` `--marks` `--at` `--concert` | print bars as cleftext (the format `write` reads) |
 | `describe` | `file` `[bars]` `--part` `--at` `--concert` | the score in full sentences, one paragraph a bar, for screen readers |
-| `view` | `file` `kind` `[bars]` `--part` `--at` `--as-written` `--without-ornaments` `--without-fermatas` `--written-pitch` | the score's information by kind, as JSON: text (notation), image (drawing), audio (sound) |
+| `view` | `file` `kind` `[bars]` `--part` `--at` `--as-written` `--without-ornaments` `--without-fermatas` `--written-pitch` | the score's information by kind, as JSON: text (notation), graphics (drawing), audio (sound) |
 | `write` | `file` `text...` `--fill` `--dry-run` `--message` `-m` `--author` | replace voices in bars with cleftext lines (one bar per line) |
 | `append` | `file` `lane` `text...` `--from` `--dry-run` `--message` `-m` `--author` | continue a voice; notes are split and tied across bar lines, bars are added |
 | `edit` | `file` `commands...` `--dry-run` `--message` `-m` `--file` `--author` | apply edit commands as one atomic batch |
@@ -109,6 +115,8 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `help` | `[topic]` | Show the options of a command, or the syntax of an edit command |
 | `mcp` | — | Start the [MCP server](MCP.md) over stdio |
 
+</div>
+
 <!-- reference:end -->
 
 After compaction, undo and redo move to the adjacent retained version. Compaction preserves the active undo target and redo endpoint.
@@ -117,4 +125,4 @@ After compaction, undo and redo move to the adjacent retained version. Compactio
 
 ---
 
-← [Commands](Commands.md) · [Documentation](Home.md) · [Python API](Python-API.md) →
+← [Views](Views.md) · [Documentation](Home.md) · [Python API](Python-API.md) →
