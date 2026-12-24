@@ -25,6 +25,9 @@ PATH. The default author is `agent:mcp`.
 
 ## Workflow
 
+The answer to `initialize` has `instructions`: the workflow, the bar text and the addresses in short, for the agent to read as it
+connects. Whether an agent sees them depends on its client.
+
 Initialize the connection, list tools, then call `guide` for syntax. With `list` set to true it
 names every tool, edit command and chapter in one line each. With `topic`, such as `slur` or
 `export`, it returns the syntax, options, accepted values, defaults and examples of one of them.
@@ -46,7 +49,7 @@ clefcore mcp <<'MESSAGES'
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","id":2,"method":"tools/list"}
 {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"new","arguments":{"path":"song.clef","bars":2,"parts":"piano"}}}
-{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"write","arguments":{"text":"b1 | R1: 1 C5 1/4","fill":true}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"write","arguments":{"text":"R1 b1: C5/4","fill":true}}}
 {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"show","arguments":{"bars":"b1"}}}
 MESSAGES
 ```
@@ -68,8 +71,11 @@ A failed `edit` or `write` changes nothing. Its error gives `command_index`, cou
 A result longer than 50,000 characters is cut after a whole line or item. The field `truncated`
 then says which field was cut, how much was kept and which argument asks for less, such as `bars`.
 
-A tool call returns text content containing a JSON object with `schema` and
-`ok`. Check `isError` on the tool result and `exit_code` in the error
+A tool call returns text content containing a JSON object with `ok`. A field that is empty is left out: without `warnings` there
+are none. In `view` and `find` a list of three items or more is a table: a line with the names of the columns, then a line for each item, with `-` for a
+value that it does not have and `name=value` for what few items have. `--json` on the command line gives every field and plain lists.
+
+Check `isError` on the tool result and `exit_code` in the error
 object: [Exit codes](CLI.md#exit-codes) lists the codes. JSON-RPC errors cover malformed requests and unknown methods or
 tools. The server answers a malformed message with an error and keeps
 running. Tool schemas from `tools/list` specify required arguments and types.
@@ -85,15 +91,15 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | Tool | Required | Optional |
 |:---|:---|:---|
 | `guide` | — | `topic` (string), `list` (boolean) |
-| `new` | `path` (string) | `meter` (string), `key` (string), `bars` (integer), `parts` (string), `pickup` (string), `tempo` (string), `title` (string), `subtitle` (string), `composer` (string), `arranger` (string), `lyricist` (string) |
+| `new` | `path` (string) | `meter` (string), `key` (string), `bars` (integer), `parts` (string), `pickup` (string), `tempo` (string), `title` (string), `subtitle` (string), `composer` (string), `arranger` (string), `lyricist` (string), `poet` (string), `translator` (string), `copyright` (string) |
 | `open` | `path` (string) | — |
 | `import` | `source` (string), `path` (string) | `strict` (boolean), `quantize` (string) |
 | `info` | — | — |
-| `show` | — | `bars` (string), `part` (string), `ids` (boolean), `marks` (boolean), `version` (integer), `concert` (boolean) |
+| `show` | — | `bars` (string), `part` (string), `ids` (boolean), `marks` (boolean), `version` (integer), `concert` (boolean), `long` (boolean) |
 | `describe` | — | `bars` (string), `part` (string), `version` (integer), `concert` (boolean) |
 | `view` | `kind` (string) | `bars` (string), `part` (string), `version` (integer), `as_written` (boolean), `without_ornaments` (boolean), `without_fermatas` (boolean), `written_pitch` (boolean) |
 | `write` | `text` (string) | `fill` (boolean), `dry_run` (boolean), `message` (string) |
-| `append` | `lane` (string), `text` (string) | `start` (string), `dry_run` (boolean), `message` (string) |
+| `append` | `lane` (string), `text` (string) | `start` (string), `bar` (string), `dry_run` (boolean), `message` (string) |
 | `edit` | `commands` (string[]) | `dry_run` (boolean), `message` (string) |
 | `unfold` | — | `dry_run` (boolean), `message` (string) |
 | `performance` | — | `source` (string), `clear` (boolean) |
@@ -104,7 +110,7 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `apply_structure` | — | `reference` (string), `dry_run` (boolean) |
 | `check` | — | — |
 | `repair` | — | `codes` (string), `dry_run` (boolean), `message` (string) |
-| `render` | `output` (string) | `bars` (string), `parts` (string), `version` (integer) |
+| `render` | `output` (string) | `bars` (string), `parts` (string), `version` (integer), `engine` (string) |
 | `proof` | `output` (string) | `parts` (string), `version` (integer), `engine` (string) |
 | `export` | `output` (string) | `format` (string), `parts` (string), `each` (boolean), `unfold` (boolean), `as_written` (boolean), `without_ornaments` (boolean), `without_fermatas` (boolean), `bars` (string), `ties` (boolean) |
 | `log` | — | `limit` (integer) |
@@ -112,11 +118,11 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `restore` | `version` (integer or string) | — |
 | `undo` | — | — |
 | `redo` | — | — |
-| `merge` | `base` (string), `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `strict` (boolean), `message` (string) |
+| `merge` | `base` (string), `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `strict` (boolean), `keep_signs` (boolean), `message` (string) |
 | `invert` | `version` (integer) | `output` (string), `dry_run` (boolean), `message` (string) |
-| `join` | `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `message` (string) |
+| `join` | `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `keep_signs` (boolean), `message` (string) |
 | `overlay` | `a` (string), `b` (string) | `output` (string), `align` (string), `dry_run` (boolean), `message` (string) |
-| `find` | — | `pattern` (string), `pitch` (string), `mark` (string), `lyrics` (string), `out_of_range` (boolean), `text` (string), `bpm` (string), `tempo` (string), `range` (string) |
+| `find` | — | `pattern` (string), `kind` (string), `value` (string), `pitch` (string), `mark` (string), `lyrics` (string), `out_of_range` (boolean), `text` (string), `bpm` (string), `tempo` (string), `range` (string) |
 | `summary` | — | `part` (string) |
 | `tag` | `name` (string) | `version` (integer) |
 | `blame` | — | `bars` (string) |

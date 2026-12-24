@@ -13,7 +13,7 @@ Run the examples in order, in an empty directory.
 
 ```bash
 clefcore new song.clef --parts violin --bars 4
-clefcore write song.clef 'b1 | 11: 1 C5 1/2; 3 E5 1/2' 'b2 | 11: 1 G5 1' 'b3 | 11: 1 F5 1/2; 3 D5 1/2' 'b4 | 11: 1 C5 1' --message 'Write the melody'
+clefcore write song.clef '11 b1: C5/2 E5' '11 b2: G5/1' '11 b3: F5/2 D5' '11 b4: C5/1' --message 'Write the melody'
 clefcore edit song.clef 'dyn b1.1 p' 'slur b1.1 b2.1' --message 'Add marks' --author agent:anna
 clefcore edit song.clef 'pitch b2.1:G5 A5' 'key b3 F' 'barline b4 final' --message 'Second phrase in F'
 ```
@@ -29,7 +29,7 @@ clefcore log song.clef
    0  2026-12-23T01:38:53Z  user         new score
 ```
 
-`diff FILE A` compares version A with the current one, and `diff FILE A B` compares two versions. Bars are shown as bar text.
+`diff FILE A` compares version A with the current one, and `diff FILE A B` compares two versions. Only the voices that changed are shown, as bar text.
 Marks, keys, bar lines and the rest are shown as edit commands.
 
 ```bash
@@ -37,8 +37,8 @@ clefcore diff song.clef 2
 ```
 
 ```
-- b2 | 11: 1 G5 1
-+ b2 | 11: 1 A5 1
+- 11 b2: G5/1
++ 11 b2: A5/1
 + barline b4 final
 + key b3 F
 ```
@@ -129,6 +129,11 @@ common ancestor.
 clefcore join song.clef merged.clef --output long.clef
 clefcore overlay song.clef merged.clef --output together.clef
 ```
+
+When the second score opens with the meter, key, tempo or clef that is in force already, `join` leaves the sign out and
+says so. `merge` does the same when the changes of the two sides repeat each other. `--keep-signs` keeps them. Signs
+that were repeated inside a score before stay, because an edition may print them on purpose.
+`clefcore repair long.clef repeated-sign` removes those too, but not a meter or a key written with `--force`.
 
 ## Make the file smaller
 

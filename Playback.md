@@ -17,11 +17,16 @@ the project. The `unfold` edit changes the score itself.
   or to the first bar of the movement;
 - on pass n, the volta that holds n is played; a bar line that closes a volta repeats while a
   later volta of the same run is still to come;
-- D.C. goes back to the first bar and D.S. to the segno, once; after the jump, repeats are not
-  taken again and only the last volta of each run is played;
-- "al Fine" stops at the bar marked Fine (plain D.C. and D.S. too, when there is a Fine), and
-  "al Coda" goes from To Coda to the coda;
-- ties and slurs that the new order cuts are left out.
+- D.C. goes back to the first bar of its movement and D.S. to the segno, once. A D.C. in a movement without a Fine,
+  as a trio, goes back to the last movement before it that has one, as the minuet. Up to the bar of the jump, repeats are
+  then not taken again and only the last volta of each run is played. Beyond that bar, as in a coda or
+  the next movement, repeats and later jumps are played as usual;
+- with two segni or codas, a jump goes to the sign of its name (`jump b9 segno B`, `jump b16 ds B`), or
+  else to the nearest: the segno before it, the coda after it;
+- "al Fine" stops at the bar marked Fine, and the next movement follows if there is one (plain D.C. and D.S. too, when there is a Fine), and
+  "al Coda" goes from To Coda to the coda (plain D.C. and D.S. too, when there is a To Coda and no Fine);
+- ties and slurs that the new order cuts are left out, but a tie before the repeat goes on into a second
+  ending whose first note receives it (`tie b9.1:C5 from-before`).
 
 An end repeat with no start sign goes back to the bar after the previous repeat. With end repeats at
 bars 2 and 4, clefcore plays 1 2 1 2 3 4 3 4. `check` warns about these repeats, because the notation
@@ -38,13 +43,17 @@ starts to the first tempo mark after its start, which it reaches on that mark's 
 (`tempo b15 96`, `rit b15.1 b16.4`, `tempo b17 60`). A line with no tempo mark after it changes
 nothing. Tempo marks may also stand inside a bar (`tempo b2.3 100`).
 
+The number of the command is the one that is played. `tempo b1 96 --shown "c. 96"` prints other words after the note value, or another
+number, and `tempo b1 96 --hidden` prints no mark.
+
 ## Hairpins
 
 Hairpins also work between two dynamics: MIDI export spreads the change of loudness (velocity)
 evenly over the notes, by their position, from the dynamic where the hairpin starts to the first
 dynamic at or after the hairpin's end, which the note there reaches. The hairpin may end wherever
 the score shows it (`dyn b1.1 p`, `cresc b1.1 b1.3`, `dyn b2.1 f`). A dynamic inside the hairpin
-takes over from where it stands. A hairpin with no dynamic after it changes nothing.
+takes over from where it stands. A hairpin with no dynamic after it changes nothing. A crescendo in words
+(`cresc b1.1 b1.3 "cresc."`) is played as a hairpin; `dashes` changes nothing.
 
 ## Dynamics by staff
 
@@ -52,7 +61,8 @@ Dynamics, hairpins and text belong to a staff: `dyn violin/b1.1 pp`, `dyn piano.
 `text piano.R/b1.1 "dolce"`. In MIDI each staff plays its own dynamics and hairpins; a staff with
 none follows the part's other staves (a dynamic written for the right hand then sets both hands).
 `sf`, `sfz`, `sffz`, `fz`, `rf` and `rfz` accent the notes where they stand, and the dynamic goes
-on after them; `fp`, `sfp` and `sfpp` play their notes loud and set the soft dynamic that follows.
+on after them; `fp`, `sfp`, `sfzp` and `sfpp` play their notes loud and set the soft dynamic that follows, and `pf` the reverse.
+`n` (niente) is as good as silent.
 
 A dynamic can have a loudness of its own: `dyn b1.1 p=40` plays that *p* at velocity 40, where the usual
 one is 49. For `fp` and the accents it is the loudness of the notes under the sign. A dynamic in words is
@@ -97,10 +107,18 @@ signs as plain notes.
 | `trill`, or a trill line | the note and the one above in turn, starting on the written note |
 | `mordent`, `upper-mordent` | the note, the one below or above, then the note held |
 | `turn`, `inverted-turn` | above, note, below (or the reverse), then the note held |
+| `glissando`, `slide` | the note for two thirds of its value, then every semitone on the way to the next note. The notes of a chord go to those of the next chord, from the lowest up |
+| an ornament with an accidental, `ornament b1.1 trill flat` | with that note above or below, whatever the key and the bar say |
 | `tremolo` | the note repeated, or two notes in turn, as fast as its strokes and flags say |
-| `arpeggio` | the notes of the chord one after the other, 60 ms apart at most |
+| harmonic on a string instrument | a note with the sign `harmonic`: as written. A diamond over a normal note: that note as it sounds when touched there, two octaves up for a fourth. A diamond alone: as written |
+| harmonic on a harp | an octave above the written note |
+| `arpeggio` | the notes of the chord one after the other, 60 ms apart at most. With `across`, the notes of all the voices it joins, as one chord. With `bracket`, together |
 
 </div>
+
+This holds for violin, viola, cello, double bass, guitar and bass guitar. On other instruments, and for a diamond alone, a
+diamond changes only the note head. To hear a natural harmonic that is written where the string is touched, write the note
+where it sounds, with the sign.
 
 The note above or below follows the key and the accidentals before it in the bar. Trills, mordents and
 turns play 32nd notes from 108 quarters a minute, 16ths from 200, and faster notes below 108. A short
@@ -131,11 +149,13 @@ tune. MIDI has 15 channels for pitched parts: when a large score leaves none fre
 channel for quarter tones, and each note there sets the sound of its instrument. A MIDI import reads a
 bend held at a quarter tone as part of the pitch, and ignores slides and vibrato.
 
+Percussion sounds play on channel 10, at the key of their name; notes with a pitch in the same part keep a channel of their own. A trill or a roll on one repeats its sound.
+
 ## Velocity and articulations
 
 A note's own velocity (`velocity b3.1:E5 100`, `E5=100` in a bar, 1 to 127) overrides all of
-these. Without one, an `accent` adds 16 to the velocity of the dynamic and a `marcato` 24; a
-`staccato` note sounds for half its written length and a `staccatissimo` for a quarter. In a tie
+these. Without one, an `accent` adds 16 to the velocity of the dynamic, a `marcato` 24, a `soft-accent` or a `stress` 8; a
+`staccato` or `spiccato` note sounds for half its written length and a `staccatissimo` for a quarter. In a tie
 chain the first note sets the velocity and the last the length. MusicXML keeps a note's velocity
 in the note's `dynamics` attribute (a percentage of forte, velocity 90).
 

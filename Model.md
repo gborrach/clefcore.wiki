@@ -50,7 +50,8 @@ A system or page break starts at the marked bar and leaves the timing unchanged.
   written unless its instrument transposes, or the part has a transposition of its own
   (`transposition trumpet Eb`): (steps, semitones) from written to sounding pitch, from a position on.
   Such parts hold written pitch; keys are
-  concert keys, shown transposed for those parts. A part may have keys of its own from a bar on;
+  concert keys, shown transposed for those parts. `written_keys` of a part says which of two keys that sound alike it is written in
+  (`written-key clarinet Db`, not C#). A part may have keys of its own from a bar on;
   its accidentals, ornaments, chords and written key signature then use them. These are concert
   keys too: `key clarinet/b1 F` gives a clarinet in B♭ the signature of G major. The text
   view has notes and keys as they sound, and the graphics view as each player reads them.
@@ -66,13 +67,13 @@ A system or page break starts at the marked bar and leaves the timing unchanged.
 
 | Value | Holds |
 |:---|:---|
-| `Score` | metadata (title, subtitle, composer, arranger, lyricist), parts, bars, meters and keys at bar indices, tempos, rehearsal marks, part groups, voltas, segno, coda and jumps, the id counter |
+| `Score` | texts of the first page (title, subtitle, composer, arranger, lyricist, poet, translator, copyright), information about the work (work and movement number, movement title, source), parts, bars, meters and keys at bar indices, tempos, rehearsal marks, part groups, voltas, segno, coda and jumps, the id counter |
 | `Bar` | number (the address `bN`), start, actual length (a pickup is shorter), bar line (`regular`, `double`, `final`, `dashed`, `dotted`, `heavy`, `heavy-heavy`, `heavy-light`, `short`, `tick`, `none`), repeat start, repeat end (times played), printed numbering, independent system and page breaks |
-| `Part` | id, name, abbreviation, instrument (a key of `score/instruments.py`), one or two staves, clef changes, events, spans, directions, explicit tuplets, measure-repeat signs (visual only; the music stays written out), keys of that part alone, transpositions other than the instrument's, sounds (program, volume and pan) other than the usual ones |
+| `Part` | id, name, abbreviation, instrument (a key of `score/instruments.py`), one or two staves, clef changes, events, spans, directions, explicit tuplets, measure-repeat signs (visual only; the music stays written out), keys of that part alone, transpositions other than the instrument's, sounds (program, volume and pan) other than the usual ones, number of staff lines, and the kit: where percussion sounds stand and their note heads, where they are not the usual ones |
 | `Event` | staff, voice (1–4), onset, duration (0 for a grace note), written grace length (`display`), heads (none for a rest), marks, grace type (`acciaccatura` or `appoggiatura` before the note at the same onset, `after` after it), whole-bar and hidden flags, lyrics |
-| `Head` | pitch, tie (also into another staff or voice), cautionary or editorial accidental, notehead (`diamond`, `cross`, `x`, `slash`, `triangle`, `circle-x`, `paren`), finger (0–5), velocity (1–127; 0 when the dynamics decide) |
-| `Span` | from a position to a position of a staff: slur (also across staves and voices, and from or to grace notes), crescendo and diminuendo hairpins, pedal, octave lines (`8va`, `8vb`, `15ma`, `15mb`), `rit`, `accel` and `rall` lines, glissando, trill line, two-note tremolo and beam (note to note in one voice) |
-| `Direction` | at a position of a staff: a dynamic, text, or a chord symbol (root, kind and bass); a dynamic may have a velocity of its own (1–127; 0 for the usual one) |
+| `Head` | pitch, or percussion sound (`Stroke`: a MIDI key with a name), tie (also into another staff or voice), cautionary, editorial or plain accidental that is not needed, notehead (`diamond`, `cross`, `x`, `slash`, `triangle`, `circle-x`, `paren`), finger (0–5), velocity (1–127; 0 when the dynamics decide) |
+| `Span` | from a position to a position of a staff: slur (also across staves and voices, and from or to grace notes), crescendo and diminuendo hairpins, pedal, octave lines (`8va`, `8vb`, `15ma`, `15mb`), `rit`, `accel` and `rall` lines, `dashes` (words that a dashed line follows), glissando, slide, trill line, two-note tremolo and beam (note to note in one voice) |
+| `Direction` | at a position of a staff: a dynamic, text, or a chord symbol (root, kind, degrees and bass, always in one spelling: `Cmi7` is held as `Cm7`, with a look); a dynamic may have a velocity of its own (1–127; 0 for the usual one) |
 | `Tuplet` | an explicit ratio over a stretch of one voice, for groupings that lengths cannot express (2:3, 4:3); others are inferred from lengths. Tuplets nest to any depth |
 | `Lyric` | verse, syllable text, syllabic (`single`, `begin`, `middle`, `end`), melisma line |
 
@@ -81,8 +82,12 @@ A system or page break starts at the marked bar and leaves the timing unchanged.
 Event marks: `staccato`, `staccatissimo`, `tenuto`, `accent`, `marcato`, `fermata` (also `-short`, the
 angled sign, and `-long`, the square one), `cue` (small, not played), `trill`, `mordent`, `upper-mordent`, `turn`, `inverted-turn`, `breath` (a comma; also `-tick`, `-upbow`, `-salzedo`),
 `caesura` (also `-thick`, `-short`, `-curved`, `-single`),
-`arpeggio` (also `-up`, `-down`), `tremolo1` to `tremolo4`, `lv`. A rest takes only a fermata,
+`arpeggio` (also `-up`, `-down`, and `-bracket`, which says not to roll; with `-across` one sign joins the voices of a part
+that have it at one place, as in `arpeggio-across-up` and `arpeggio-bracket-across`), `tremolo1` to `tremolo4`, `lv`, `harmonic`,
+`up-bow`, `down-bow`, `open-string`, `stopped`, `snap-pizzicato`, `soft-accent`, `spiccato`, `stress`, `unstress`. A rest takes only a fermata,
 a breath mark and a caesura. Marks are kept in one fixed order.
+
+A `cresc` or `dim` span without `text` is a hairpin; with it, the words and a dashed line.
 
 ## Choices about the look
 
@@ -95,10 +100,23 @@ choice that is not there is automatic: the program that draws the score decides.
 |:---|:---|:---|
 | `Event` | `stem` | `up`, `down`, `none`, `double` |
 | `Event` | `bracket`, of the tuplet that starts there | `yes`, `no` |
+| `Event` | `tuplet`, the side of its number | `above`, `below` |
+| `Event` | `tuplet-number` | `none`, `actual` (3), `both` (3:2) |
+| `Event` | `tuplet-note`, a note value beside the number | `actual`, `both` |
+| `Event` | `point`, of a marcato | `down` |
+| `Event` | `cross-staff`, of a note drawn on the other staff of its part; it keeps its staff and voice | `yes` |
+| `Event` | `position`, of a rest | steps from the middle line, such as `+4`, `0` |
+| `Head` | `tie`, `fingering` | `above`, `below` |
+| `Event` | `accidental-above`, `accidental-below`, of the note that an ornament plays above or below | `double-flat`, `flat`, `natural`, `sharp`, `double-sharp` |
+| `Head` | `position`, of a percussion note | a place such as `E5` |
 | `Event` | the name of a mark on it, such as `staccato` or `fermata` | `above`, `below` |
 | `Head`, `Span`, `Direction` | `color` | `#RRGGBB` |
 | `Span`, `Direction` | `placement` | `above`, `below` |
-| `Span`: slur, hairpin, glissando | `line` | `solid`, `dashed`, `dotted`, `wavy` |
+| `Span`: slur, hairpin, glissando, slide | `line` | `solid`, `dashed`, `dotted`, `wavy` |
+| `Span`: pedal | `line` | `line`, `signs`, `sign`, `sign-line` |
+| `Direction`: chord symbol | `spelling` | what is printed after the root, such as `mi7`; for `N.C.`, in its place |
+| `Direction`: text, `Span`: a line with words | `font` | `bold`, `italic`, `bold-italic` |
+| `Direction`: text, `Span`: a line with words | `frame` | `rectangle`, `circle` and the other MusicXML enclosures |
 
 </div>
 

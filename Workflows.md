@@ -4,8 +4,8 @@
 [Home](Home.md) · [Getting started](Getting-started.md) · [Bar text](Bar-text.md) · [Commands](Commands.md) · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
 <!-- /nav -->
 
-Three jobs from start to end: [correct a score](#correct-a-score), [review a scan](#review-a-scan) and
-[edit many files](#edit-many-files). Run the steps of a job in order, in an empty directory.
+Five jobs from start to end: [correct a score](#correct-a-score), [review a scan](#review-a-scan),
+[write a cadenza](#write-a-cadenza), [print a meter or a key again](#print-a-meter-or-a-key-again) and [edit many files](#edit-many-files). Run the steps of a job in order, in an empty directory.
 
 ## Correct a score
 
@@ -16,10 +16,7 @@ This script writes a short file to practise on. With a file of your own, start f
 from clefcore import Project
 
 score = Project.new("source.clef", parts="violin", meter="3/4", key="G", bars=4)
-score.write("""b1 | 11: 1 D5 1/4; 2 G4 1/8; 2+1/8 A4 1/8; 3 B4 1/8; 3+1/8 C5 1/8
-b2 | 11: 1 D5 1/4; 2 G4 1/4; 3 G4 1/4
-b3 | 11: 1 E5 1/4; 2 C5 1/8; 2+1/8 D5 1/8; 3 E5 1/8; 3+1/8 F#5 1/8
-b4 | 11: 1 G5 1/4; 2 G4 1/4; 3 G4 1/4""")
+score.write("""11 b1: D5/4 G4/8 A4 B4 C5 | D5/4 G4 G4 | E5/4 C5/8 D5 E5 F#5 | G5/4 G4 G4""")
 score.export("minuet.musicxml")
 ```
 
@@ -50,8 +47,7 @@ clefcore edit minuet.clef 'pitch b2.3:G4 A4' 'dyn b3.1 f' --dry-run
 
 ```
 would change bars 2-3:
-b2 | 11: 1 D5 1/4; 2 G4 1/4; 3 A4 1/4
-b3 | 11: 1 E5 1/4; 2 C5 1/8; 2+1/8 D5 1/8; 3 E5 1/8; 3+1/8 F#5 1/8
+11 b2: D5/4 G4 A4 | E5/4 C5/8 D5 E5 F#5
 ```
 
 If one command of a batch is wrong, none is applied.
@@ -74,8 +70,8 @@ clefcore diff minuet.clef 0
 
 ```
 version 1: changed bars 2-3
-- b2 | 11: 1 D5 1/4; 2 G4 1/4; 3 G4 1/4
-+ b2 | 11: 1 D5 1/4; 2 G4 1/4; 3 A4 1/4
+- 11 b2: D5/4 G4 G4
++ 11 b2: D5/4 G4 A4
 + dyn b3.1 f
 ```
 
@@ -106,17 +102,14 @@ clefcore show scan.clef
 ```
 created scan.clef (version 0): parts violin, 4 bars
 recognised by Audiveris from scan.pdf: 1 page(s), 1 part(s), 4 bar(s); check it (compare with the source, proof)
-b1 | 11: 1 D5 1/4; 2 G4 1/8; 2+1/8 A4 1/8; 3 B4 1/8; 3+1/8 C5 1/8
-b2 | 11: 1 D5 1/4; 2 G4 1/4
-b3 | 11: 1 E5 1/4; 2 C5 1/8; 2+1/8 D5 1/8; 3 E5 1/8; 3+1/8 F5 1/8
-b4 | 11: 1 G5 1/4; 2 G4 1/4; 3 G4 1/4
+11 b1: D5/4 G4/8 A4 B4 C5 | D5/4 G4 | E5/4 C5/8 D5 E5 F5 | G5/4 G4 G4
 ```
 
 Bar 2 is a beat short in 3/4: a note was not read. `clefcore check` accepts it, because short bars are allowed. Give the bar
 its full length and write it as printed.
 
 ```bash
-clefcore edit scan.clef 'bar b2 length full' 'write b2 | 11: 1 D5 1/4; 2 G4 1/4; 3 G4 1/4' --message 'Bar 2: a note was missing'
+clefcore edit scan.clef 'bar b2 length full' 'write 11 b2: D5/4 G4 G4' --message 'Bar 2: a note was missing'
 ```
 
 A wrong pitch leaves no trace in the rhythm. Draw the score and read it next to the scan, or read it in words.
@@ -159,6 +152,61 @@ tagged version 2 as reviewed
 
 The recognised score stays in version 0, so `clefcore diff scan.clef 0` always shows what the review changed.
 
+## Write a cadenza
+
+After `meter b2 free` a bar is as long as its notes, and nothing is printed in place of the meter. The accompaniment rests
+for as long as the solo plays.
+
+```python
+from clefcore import Project
+
+concerto = Project.new("concerto.clef", parts="violin,piano", bars=3)
+concerto.edit([
+    "meter b2 free",
+    "write violin.11 b2: G5/8 A5 B5 C6 D6/2 E6/4 A5/1(tr)",
+    "size violin/b2 small",          # small notes that are played
+    'text violin/b2.1 "Cadenza"',
+    "meter b3 4/4",                  # the meter is printed again
+])
+print(concerto.show("b2")["text"])
+```
+
+Go on and correct it without writing the bar again. The later notes move, and the bar changes its length.
+
+```python
+from clefcore import Project
+
+concerto = Project.open("concerto.clef")
+print(concerto.append("violin.11", "G5 1/8; F5 1/8; G5 1/2", bar="b2")["notes"])     # where the next note goes
+concerto.edit([
+    "insert notes before violin/b2.3: E6 1/8; F6 1/8",
+    "set length violin/b2.1 1/4 --shift",
+    "delete violin/b2.2 --shift",
+    "size violin/b2 small",
+])
+print(concerto.show("b2")["text"])
+```
+
+`meter b2 X` prints a large X instead of nothing. MusicXML holds it, but MuseScore and Verovio do not draw it. To print no
+meter and still count in one, use `meter b2 7/4 --hidden`.
+
+## Print a meter or a key again
+
+A sign that says what is in force already is left out, and the answer says so. `--force` prints it. It stays in its place
+when the signs before it change.
+
+```python
+from clefcore import Project
+
+score = Project.new("again.clef", parts="violin", bars=20)
+score.edit(["meter b10 4/4 --force", "key b10 C --force"])
+score.edit(["meter b5 5/4", "key b5 G"])      # bars 5 to 9; b10 goes back to 4/4 and C
+print(score.info()["meters"], score.info()["keys"])
+```
+
+With notes in bars 5 to 9 the music keeps its place: five bars of 4/4 become four of 5/4, and the forced 4/4 stands at bar 9. MusicXML holds both signs.
+Verovio draws both; MuseScore draws the meter, but not a key that is in force already.
+
 ## Edit many files
 
 Apply the same edit to a folder of MusicXML files. Each file has a project and a history of its own. A file that cannot
@@ -174,12 +222,12 @@ from clefcore import Project
 Path("songs").mkdir()
 for name, bars in (("first", 4), ("second", 2), ("third", 4)):
     song = Project.new(f"{name}.clef", parts="voice", bars=bars)
-    song.write("b1 | 11: 1 G4 1/4; 2 A4 1/4; 3 B4 1/2")
+    song.write("11 b1: G4/4 A4 B4/2")
     song.export(f"songs/{name}.musicxml")
 
 third = Path("songs/third.musicxml")
-unpitched = "<unpitched><display-step>G</display-step><display-octave>4</display-octave></unpitched>"
-third.write_text(third.read_text().replace("<pitch><step>G</step><octave>4</octave></pitch>", unpitched, 1))
+microtone = "<pitch><step>G</step><alter>0.25</alter><octave>4</octave></pitch>"
+third.write_text(third.read_text().replace("<pitch><step>G</step><octave>4</octave></pitch>", microtone, 1))
 ```
 
 Transpose every song down a tone and add a dynamic to bar 3.

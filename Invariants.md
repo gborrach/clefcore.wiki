@@ -20,7 +20,7 @@ flowchart LR
 ## Musical checks
 
 - every time is an `int` number of ticks, and a beat of every meter is whole ticks;
-- bars are contiguous and fit their meter; short bars may occur anywhere;
+- bars are contiguous and fit their meter; short bars may occur anywhere, and a bar without a meter has any length;
 - voice 1 fills every bar, and any other voice fills the bars it appears in, without gaps or
   overlaps;
 - every length can be written as one note value, with dots and nested tuplets to any depth,
@@ -56,6 +56,28 @@ without saving it.
 ```bash
 clefcore edit song.clef 'dyn b1.1 p' 'write b1 | 11: 1 C5 1/4; 2 D5 1/2.' --dry-run
 ```
+
+## Repairs
+
+`clefcore repair song.clef --dry-run` lists the problems that have one safe correction, and `clefcore repair song.clef`
+makes them. Name some to make only those: `clefcore repair song.clef open-tie,overlap`.
+
+<div align="center">
+
+| Name | Problem | Correction |
+|:---|:---|:---|
+| `open-tie` | a tie does not reach the same pitch in the next chord | the tie goes |
+| `empty-voice` | a voice does not fill its bar | rests fill the gap |
+| `overlap` | a note runs past the next one of its voice | it ends where the next begins |
+| `overlapping-mark` | a hairpin runs past the next hairpin | it ends where the next begins |
+| `repeat-start` | an end repeat has no start sign after an earlier repeat | the sign is added where the repeat goes back to |
+| `loose-mark` | a line has no note at one of its ends, or a mark is outside the score | the mark goes |
+| `double-note` | a chord holds one pitch twice | the first one stays |
+| `repeated-sign` | a meter, key, tempo, clef or instrument change is in force already | the sign goes, only when you name this repair |
+
+</div>
+
+The other problems have more than one possible correction, so `check` names them and you choose.
 
 Related: [Model](Model.md), [Bar text](Bar-text.md), [Commands](Commands.md).
 

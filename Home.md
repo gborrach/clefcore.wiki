@@ -4,19 +4,22 @@
 **Home** · [Getting started](Getting-started.md) · [Bar text](Bar-text.md) · [Commands](Commands.md) · [CLI](CLI.md) · [Python API](Python-API.md) · [MCP](MCP.md)
 <!-- /nav -->
 
-<p align="center"><img src="assets/figures/logo-card.png" alt="clefcore" width="320"></p>
+<p align="center"><img src="assets/figures/logo-card.png" alt="clefcore" width="480"></p>
 
 Write music in plain text, validate each change and keep the score and its history in one
 `.clef` file. Use the same editing language from the command line, Python or an MCP client.
 
 ```
-b1 | R1: 1 F#5 1/4; 2 A5 1/4; 3 D6 1/4 | L1: 1 D3 1/4; 2 A3+D4+F#4 1/2
+R1 b1: F#5/4 A5 D6
+L1 b1: D3/4 A3+D4+F#4/2
 ```
 
-<p align="center"><img src="assets/figures/bar-text.png" width="700" alt="A bar for piano, with the name and length of each note at its beat. Right hand: F sharp 5, A5 and D6, a quarter note each. Left hand: D3, a quarter note, and the chord A3, D4, F sharp 4, a half note."></p>
+<p align="center"><img src="assets/figures/bar-text.png" width="560" alt="A bar for piano, with the name and length of each note at its beat. Right hand: F sharp 5, A5 and D6, a quarter note each. Left hand: D3, a quarter note, and the chord A3, D4, F sharp 4, a half note."></p>
 
 New here? Read [Getting started](Getting-started.md), then [Bar text](Bar-text.md), and keep [Commands](Commands.md) open
 while you edit.
+
+These pages describe the `main` branch. The [changelog](https://github.com/gborrach/clefcore/blob/main/CHANGELOG.md) lists under *Unreleased* what is not on PyPI yet.
 
 ## Learn
 
@@ -27,7 +30,7 @@ while you edit.
 | [Getting started](Getting-started.md) | A first piano score, from an empty project to MusicXML |
 | [Bar text](Bar-text.md) | How to write beats, chords and lengths, with the grammar |
 | [Examples](Examples.md) | Chords, ties, grace notes, tuplets and repeats, each with its code and its engraving |
-| [Workflows](Workflows.md) | Three jobs from start to end: correct a score, review a scan, edit many files |
+| [Workflows](Workflows.md) | Four jobs from start to end: correct a score, review a scan, write a cadenza, edit many files |
 
 </div>
 
@@ -82,7 +85,7 @@ while you edit.
 | Command line, Python API and MCP server | Clefcore | |
 | Align a MIDI performance with the score | Clefcore, with NumPy | `[align]` |
 | Draw SVG, PNG and PDF, write MEI | Verovio, with resvg and Pillow | `[render]` |
-| Draw a PDF with MuseScore's engraving | MuseScore 4 | the application |
+| Draw with MuseScore's engraving, and with the line and page breaks of the score | MuseScore 4 | the application |
 | Read ABC, `**kern`, MEI and other formats | music21 | `[import]` |
 | Read a scan or a PDF of printed music | Audiveris 5.4 or later | the application |
 | Read and write files of aligned performances | partitura | `[match]` |

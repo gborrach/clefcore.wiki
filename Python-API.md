@@ -17,7 +17,7 @@ from clefcore import ClefcoreError, Project
 
 try:
     song = Project.new("song.clef", bars=2, parts="piano", author="user")
-    result = song.write("b1 | R1: 1 C5 1/4; 2 D5 1/4", fill=True)
+    result = song.write("R1 b1: C5/4 D5", fill=True)
     song.edit(["dyn R1/b1.1 p"], message="Add dynamic")
     print(song.show("b1", marks=True)["text"])
     song.check()
@@ -36,11 +36,14 @@ options. An author can be supplied when opening or creating a project.
 
 `write` accepts `fill`, `dry_run` and `message`. `edit` accepts a list of
 commands with `dry_run` and `message`. `append` takes a lane and text, with
-an optional starting address. See [Bar text](Bar-text.md) and
+an optional starting address, or `bar="b5"` to go on inside that bar. `notes` in the answer says
+where the next note goes. See [Bar text](Bar-text.md) and
 [Commands](Commands.md) for syntax.
 
 Read `info()`, `show()`, `describe()`, `log()` and `diff()` for score and
 history information. `view()` returns what is written, seen and heard: see [Views](Views.md). `restore()` creates a version from an earlier state.
+`find(kind="slur,dyn")` lists elements of any kind, `find(kind="key", value="D")` those that say something, and
+`edit(["remove slur s000025"])` takes one away by the id or address that `find` gives.
 Export format is inferred from the output extension unless `fmt` is given.
 Rendering and performance analysis may require optional dependencies.
 
@@ -57,6 +60,7 @@ Project.join(verse, chorus, output="both.clef")
 
 both = Project.open("both.clef")
 both.edit(["dyn b1.1 p"])
+print(both.find(kind="dyn")["found"])
 both.undo()
 both.export("first-bar.musicxml", bars="1-1")
 ```
@@ -82,19 +86,19 @@ See [CLI](CLI.md) and [Files](Files.md).
 | `new(path, author='user', **options)` | create a project file (.clef) with empty bars |
 | `open(path, author='user')` | open an existing project |
 | `import_file(source, path, author='user', strict=False, quantize='auto')` | create a project by importing a score |
-| `merge(base, a, b, output='', dry_run=False, strict=False, author='user', message='')` | merge two descendants of one score bar by bar, reporting conflicts |
-| `join(a, b, output='', dry_run=False, author='user', message='')` | join two independent scores end to end, the second following the first |
+| `merge(base, a, b, output='', dry_run=False, strict=False, author='user', message='', keep_signs=False)` | merge two descendants of one score bar by bar, reporting conflicts |
+| `join(a, b, output='', dry_run=False, author='user', message='', keep_signs=False)` | join two independent scores end to end, the second following the first |
 | `overlay(a, b, output='', dry_run=False, align='downbeat', author='user', message='')` | overlay two independent scores as separate parts on one shared timeline |
 | `guide(topic='', topics=False)` | workflow and syntax for agents, or one command or topic |
 | `instruments()` | list instrument names for --parts and `add instrument` |
 | `info()` | inspect parts, bars, meters, keys and tempos |
 | `show(bars='', **options)` | read bars as text |
 | `summary(part='')` | range, note counts, empty bars and dynamics per part |
-| `find(pattern='', **options)` | find notes: a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
+| `find(pattern='', **options)` | find any element: every kind by its name, such as slur, dyn or key, or notes by a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
 | `describe(bars='', **options)` | the score in full sentences, one paragraph a bar, for screen readers |
 | `view(kinds, bars='', **options)` | the score's information by kind, as JSON: text (notation), graphics (drawing), audio (sound) |
-| `write(text, fill=False, dry_run=False, message='')` | replace voices in bars with cleftext lines (one bar per line) |
-| `append(lane, text, start='', dry_run=False, message='')` | continue a voice; notes are split and tied across bar lines, bars are added |
+| `write(text, fill=False, dry_run=False, message='')` | replace voices in bars, with a line for each voice or for each bar |
+| `append(lane, text, start='', dry_run=False, message='', bar='')` | continue a voice; notes are split and tied across bar lines, bars are added |
 | `edit(commands, dry_run=False, message='')` | apply edit commands as one atomic batch |
 | `unfold(dry_run=False, message='')` | write the repeats, voltas and jumps out in the order they are played |
 | `check()` | validate the score |
@@ -106,8 +110,8 @@ See [CLI](CLI.md) and [Files](Files.md).
 | `compare(reference='', version=None)` | differences from a reference (MusicXML, MXL, notated MIDI or a .clef project; default: the stored reference) |
 | `apply_structure(reference='', dry_run=False)` | copy keys, meters, tempo and rehearsal marks, repeats, voltas, jumps and part groups from a reference with the same bars (default: the stored reference) |
 | `export(out, fmt='', **options)` | write the score to a file, inferring the format unless fmt is set |
-| `render(out, bars='', parts='', version=None)` | draw bars as SVG or PNG with Verovio (the [render] extra); in SVG note heads keep their ids |
-| `proof(out, parts='', version=None, engine='verovio')` | the whole score as A4 pages: one PDF, or one PNG or SVG a page (the [render] extra) |
+| `render(out, bars='', parts='', version=None, engine='verovio')` | draw bars as SVG or PNG with Verovio (the [render] extra), where note heads keep their ids in SVG, or with MuseScore |
+| `proof(out, parts='', version=None, engine='verovio')` | the whole score as A4 pages: one PDF, or one PNG or SVG a page, with Verovio (the [render] extra) or MuseScore |
 | `log(limit=20)` | list versions, newest first |
 | `diff(a, b=None)` | bars and marks that differ between versions a and b (default: current) |
 | `restore(version)` | make an earlier version current (as a new version) |

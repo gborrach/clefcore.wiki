@@ -31,7 +31,7 @@ With clefcore installed, run in an empty directory.
 
 ```bash
 clefcore new original.clef --bars 2
-clefcore write original.clef 'b1 | R1: 1 C5 1/4; 2 E5 1/4; 3 G5 1/2'
+clefcore write original.clef 'R1 b1: C5/4 E5 G5/2'
 clefcore export original.clef score.musicxml
 clefcore import score.musicxml imported.clef
 clefcore check imported.clef
@@ -57,6 +57,24 @@ dashed and dotted lines, tuplet brackets, and the colour of notes, words and lin
 every stem. Import keeps it only where it differs from what the pitches and the voices give, so that the other
 stems follow their notes when you edit.
 
+A part keeps the key it is written in when another one sounds alike: D flat for a clarinet in B flat in B major, where Clefcore
+would write C sharp. When every part transposes, the file does not say whether the music is in F# or in Gb; `key b1 F#` corrects it.
+
+A chord symbol keeps its spelling: *Cmi7*, *C-7* and *Cm7* are the same chord, printed as in the file. The number of an
+inversion is written when the bass is a note of the chord; another number of a file is kept as it is.
+
+A meter or a key that a file prints again where it is in force already stays, as if written with `--force`.
+
+A voice of a piano that goes from one staff to the other stays one voice, with its beams, tuplets and slurs: its notes on the other
+staff have the look `cross-staff`. The staff of a voice comes from its number, 1 to 4 for the first staff and 5 to 8 for the second, or
+in files that number otherwise from where most of its notes are. A number that sounds on both staves at once is a voice of each. A
+chord with notes on both staves goes to the staff of its first note, and the report says so. Kern export writes such notes on the
+staff of their voice.
+
+A dashed line after words comes in with its words: *cresc.*, *poco dim.* and the like as `cresc` and `dim`, *rit.*, *accel.*
+and *rall.* as tempo lines, any others as `dashes`. Arpeggios at one place with the same number, or without one, are one sign across the
+voices and staves of a part, as notation programs draw them.
+
 MusicXML import keeps textual dynamic indications such as *sempre* and *sotto voce*
 as separate `other-dynamics` directions on their original staff. MusicXML export
 retains their text, including spaces, but may split a combined marking into
@@ -64,14 +82,25 @@ separate directions. They affect MIDI velocity only when they have
 [a loudness of their own](Playback.md#dynamics-by-staff).
 `remove dyn` removes both kinds at the selected location.
 
+A metronome mark keeps what it prints and what the file plays: *c. 96*, *60-72*, a mark in parentheses, or 92 where the playback has 112.
+Clefcore plays the tempo of the file, and the number of the mark when the file has none. A key signature or a metronome mark that a
+file does not print stays in force and hidden.
+
 MusicXML playback tempos (`<sound tempo="…"/>`) retain their timing without adding a printed
 metronome mark. Accompanying words remain visible. Single words elements retain their spacing,
 including the original spelling of recognized dashed tempo lines such as `ritard.`.
 
+### Percussion
+
+An unpitched note is read as the sound that its instrument has in the file, such as `snare`. The places and note heads of the
+file become the kit of the part. A note that names no sound is read by its place on the staff, and the report says so.
+Export writes unpitched notes, with the sound of each on MIDI channel 10. MIDI import makes a part `drums` of the notes on
+channel 10. Humdrum export refuses percussion.
+
 ### What Clefcore does not understand
 
 A MusicXML file can hold elements that the score has no place for: bowings, strings, bracket lines, fret diagrams, a
-delayed turn, the slash of a turn, or elements of a later version of the format. Import keeps them beside the notes,
+delayed turn, the slash of a turn, a slur that starts or ends on a rest, or elements of a later version of the format. Import keeps them beside the notes,
 rests, chord symbols and places they stand at, and MusicXML export writes them back. They are not music to
 Clefcore: `view FILE text` and `describe` give their names, playback ignores them, and MIDI and kern do not have them.
 
@@ -95,15 +124,24 @@ is under `kept` (see [above](#what-clefcore-does-not-understand)) and is not los
 
 | Group | Named in the report |
 |:---|:---|
-| Notes | Notes without a pitch, pitches rounded to a quarter tone (`microtone`), accidental signs of other microtonal systems, small or hidden notes |
-| Keys and meters | Keys written as single steps, modes other than major and minor, bars without a meter, bars where one staff of a part has a key of its own |
+| Notes | Notes with neither a pitch nor a percussion sound, pitches rounded to a quarter tone (`microtone`), accidental signs of other microtonal systems, hidden notes, notes larger than usual |
+| Keys and meters | Keys written as single steps, modes other than major and minor, bars where one staff of a part has a key of its own |
 | Bars and lines | Bar lines inside a bar or at its start, pedal signs of other kinds, details of a sign that is read, such as `wedge niente` |
 | Playback without a sign | `sound dynamics without a sign`, `swing`, `note time-only` |
-| Tempo | Tempo ranges, and signs that are there but not printed, such as `hidden tempo` |
-| The work | What the file says about the work and the score has no field for, such as its rights |
+| Tempo | A metronome mark without a number or with two note values, and signs that are there but not printed, such as `hidden clef` |
+| The work | What the file says about the work and the score has no field for, such as its editor |
 
 </div>
 
+Grace notes that the file gives another voice than their note go to the voice of the note.
+
+A second staff in tablature is left out when it has the notes of the first, which is the same music drawn twice. When the file
+names neither a title nor an author, the largest text in the middle of the first page is taken as the title and the one at the right
+as the composer. The report names both choices.
+
+Where a file leaves a gap in a voice it prints nothing there, so the rest that fills it is hidden. An `<offset>` moves a tempo mark
+and not the tempo, as MusicXML says; in files of MuseScore it is the place of the tempo, since MuseScore writes a tempo that
+changes inside a long note this way.
 A note with a triple sharp or flat keeps its sound and takes a simpler spelling. Bookmarks and the page positions of elements
 are not kept. Fonts, positions and page layout are left out without naming them.
 
@@ -125,7 +163,11 @@ default; `--ties` keeps them open instead, so a note the excerpt opens on, tied
 from an earlier bar, is marked as receiving a tie and a tie running past the
 last bar keeps its start. An open tie still sounds its full length in MIDI.
 
-Humdrum `**kern` export writes lyrics in a `**text` spine per voice and verse;
+Humdrum `**kern` export writes sounding pitches, as Humdrum asks, also for a transposing
+instrument: `*ITr` says how far away the player reads them. Keys and chord symbols are at
+concert pitch as well. A grace note with a slash is `q` and one without is `qq`.
+
+It writes lyrics in a `**text` spine per voice and verse;
 a melisma is a `__` under each note the syllable covers. Text directions, chord
 symbols, rehearsal marks, voltas and jumps have no encoding that renderers
 share, so they are kept as readable layout text (`!LO:TX`) above the staff
@@ -139,7 +181,25 @@ remains in the .clef project file. See [Files](Files.md).
 `render` draws a range of up to 64 bars to SVG or PNG. SVG note heads retain
 IDs. `proof` produces A4 pages in PDF, SVG or PNG. Multiple SVG or PNG pages
 receive numbered filenames. Install the `render` extra for Verovio rendering.
-`proof --engine musescore` requires an installed MuseScore 4.
+With `--engine musescore` both use an installed MuseScore 4 instead, without opening a window.
+
+The title of each movement stands over its first bar. A percussion staff has no key signature. A
+key signature that takes sharps or flats away starts with their naturals. MuseScore draws a range as
+music of its own, without the title and the tempo in force, and without the ties and slurs from outside it, whose open ends
+Verovio draws.
+
+To start a new line of music at a bar, use `bar b5 system-break on`, and `bar b9 page-break on`
+for a new page. The `graphics` view lists these breaks, and MusicXML keeps them. MuseScore draws
+them. Verovio fills each line with as many bars as fit, and the answer says how many breaks it did
+not draw:
+
+```bash
+clefcore new lines.clef --bars 8 --parts violin
+clefcore edit lines.clef 'bar b5 system-break on'
+clefcore view lines.clef graphics b5-b5
+```
+
+Then `clefcore proof lines.clef lines.pdf --engine musescore` draws two lines of four bars.
 
 ## Multiple movements in compressed MusicXML
 

@@ -27,7 +27,7 @@ Edit commands accept the ids that `view` gives. This example changes the first n
 from clefcore import Project
 
 song = Project.new("waltz.clef", meter="3/4", bars=4)
-song.write("b1 | R1: 1 G4 1/4; 2 B4 1/4; 3 D5 1/4 | L1: 1 G2 1/2.")
+song.write("R1 b1: G4/4 B4 D5\nL1 b1: G2/2.")
 found = song.view("graphics,audio", "b1-b4", part="piano")
 heard = {note["id"]: note["seconds"] for note in found["audio"]["parts"][0]["notes"]}
 
@@ -67,7 +67,17 @@ graphics or from text with this option.
 
 A trill on G4 is one note with the mark `trill` in text, the same note with the sign `trill` in graphics, and
 G4 A4 G4 A4… in audio, where each sound has the id of the written note and `"ornament": "trill"`. In graphics,
-`staff_position` is 0 on the bottom line, 1 in the space above it, and 8 on the top line.
+`staff_position` is 0 on the bottom line, 1 in the space above it, and 8 on the top line. A note that is drawn on the other staff of a
+piano has `drawn_on_staff`, and its `staff_position` is on that staff; `staff` is still the staff of its voice.
+
+A bar where a new line of music or a new page starts has `"system_break": true` or `"page_break": true` in graphics. Set
+them with `bar b5 system-break on` and `bar b9 page-break on`; see [Visual output](Import-export.md#visual-output).
+
+A percussion note has the name of its sound as `pitch` in text, such as `snare`. Graphics gives its place on the staff and
+its note head, with `staff_lines` for a part that has not five lines, and audio its MIDI key and `sound`.
+
+`heading` in graphics has the texts printed on the first page: title, subtitle, composer, arranger, lyricist, poet,
+translator and copyright. `meta` in text has these and what is not printed: work number, movement number and title, source.
 
 Positions on the page are in the SVG that `render` draws.
 

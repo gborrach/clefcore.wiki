@@ -13,7 +13,7 @@ Start in an empty directory with Clefcore installed.
 
 ```sh
 clefcore new song.clef --bars 2 --parts piano
-clefcore write song.clef 'b1 | R1: 1 C5 1/4; 2 D5 1/4' --fill
+clefcore write song.clef 'R1 b1: C5/4 D5' --fill
 clefcore show song.clef b1 --marks
 clefcore check song.clef
 clefcore export song.clef song.musicxml
@@ -74,14 +74,14 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | Command | Arguments and options | Purpose |
 |:---|:---|:---|
 | `guide` | `[topic]` `--list` | workflow and syntax for agents, or one command or topic |
-| `new` | `file` `--meter` `--key` `--bars` `--parts` `--pickup` `--tempo` `--title` `--subtitle` `--composer` `--arranger` `--lyricist` `--author` | create a project file (.clef) with empty bars |
+| `new` | `file` `--meter` `--key` `--bars` `--parts` `--pickup` `--tempo` `--title` `--subtitle` `--composer` `--arranger` `--lyricist` `--poet` `--translator` `--copyright` `--author` | create a project file (.clef) with empty bars |
 | `import` | `source` `file` `--strict` `--quantize` `--author` | create a project from a MusicXML, MXL or MIDI file (a performance is quantised) |
 | `info` | `file` | parts, bars, meters, keys and tempos |
-| `show` | `file` `[bars]` `--part` `--ids` `--marks` `--at` `--concert` | print bars as cleftext (the format `write` reads) |
+| `show` | `file` `[bars]` `--part` `--ids` `--marks` `--at` `--concert` `--long` | print bars as text, a line for each voice (the format `write` reads) |
 | `describe` | `file` `[bars]` `--part` `--at` `--concert` | the score in full sentences, one paragraph a bar, for screen readers |
 | `view` | `file` `kind` `[bars]` `--part` `--at` `--as-written` `--without-ornaments` `--without-fermatas` `--written-pitch` | the score's information by kind, as JSON: text (notation), graphics (drawing), audio (sound) |
-| `write` | `file` `text...` `--fill` `--dry-run` `--message` `-m` `--author` | replace voices in bars with cleftext lines (one bar per line) |
-| `append` | `file` `lane` `text...` `--from` `--dry-run` `--message` `-m` `--author` | continue a voice; notes are split and tied across bar lines, bars are added |
+| `write` | `file` `text...` `--fill` `--dry-run` `--message` `-m` `--author` | replace voices in bars, with a line for each voice or for each bar |
+| `append` | `file` `lane` `text...` `--from` `--in` `--dry-run` `--message` `-m` `--author` | continue a voice; notes are split and tied across bar lines, bars are added |
 | `edit` | `file` `commands...` `--dry-run` `--message` `-m` `--file` `--author` | apply edit commands as one atomic batch |
 | `unfold` | `file` `--dry-run` `--message` `-m` `--author` | write the repeats, voltas and jumps out in the order they are played |
 | `performance` | `file` `[performance]` `--clear` | store a performance (MIDI) in the project, show it, or remove it with --clear |
@@ -92,19 +92,19 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `apply-structure` | `file` `[reference]` `--dry-run` `--author` | copy keys, meters, tempo and rehearsal marks, repeats, voltas, jumps and part groups from a reference with the same bars (default: the stored reference) |
 | `check` | `file` | validate the score |
 | `repair` | `file` `[codes]` `--dry-run` `--message` `-m` `--author` | preview or apply targeted repairs for score diagnostics |
-| `render` | `file` `out` `--bars` `--parts` `--at` | draw bars as SVG or PNG with Verovio (the [render] extra); in SVG note heads keep their ids |
-| `proof` | `file` `out` `--parts` `--at` `--engine` | the whole score as A4 pages: one PDF, or one PNG or SVG a page (the [render] extra) |
+| `render` | `file` `out` `--bars` `--parts` `--at` `--engine` | draw bars as SVG or PNG with Verovio (the [render] extra), where note heads keep their ids in SVG, or with MuseScore |
+| `proof` | `file` `out` `--parts` `--at` `--engine` | the whole score as A4 pages: one PDF, or one PNG or SVG a page, with Verovio (the [render] extra) or MuseScore |
 | `export` | `file` `out` `--format` `--parts` `--each` `--unfold` `--as-written` `--without-ornaments` `--without-fermatas` `--bars` `--ties` | export the score or some of its parts; formats: musicxml, mxl, midi, kern, cleft, mei (by extension or --format) |
 | `log` | `file` `--limit` | list versions, newest first |
 | `diff` | `file` `a` `[b]` | bars and marks that differ between versions a and b (default: current) |
 | `restore` | `file` `n` `--author` | make an earlier version current (as a new version) |
 | `undo` | `file` `--author` | go back one step (as a new version); repeat to go further back |
 | `redo` | `file` `--author` | go forward again after undo |
-| `merge` | `base` `a` `b` `--output` `--dry-run` `--strict` `--message` `-m` `--author` | merge two descendants of one score bar by bar, reporting conflicts |
+| `merge` | `base` `a` `b` `--output` `--dry-run` `--strict` `--keep-signs` `--message` `-m` `--author` | merge two descendants of one score bar by bar, reporting conflicts |
 | `invert` | `file` `to` `--output` `--dry-run` `--message` `-m` `--author` | undo a batch from the scores: apply the inverse of the changes since a version |
-| `join` | `a` `b` `--output` `--dry-run` `--message` `-m` `--author` | join two independent scores end to end, the second following the first |
+| `join` | `a` `b` `--output` `--dry-run` `--keep-signs` `--message` `-m` `--author` | join two independent scores end to end, the second following the first |
 | `overlay` | `a` `b` `--output` `--align` `--dry-run` `--message` `-m` `--author` | overlay two independent scores as separate parts on one shared timeline |
-| `find` | `file` `[pattern]` `--pitch` `--mark` `--lyrics` `--out-of-range` `--text` `--bpm` `--tempo` `--in` | find notes: a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
+| `find` | `file` `[pattern]` `--kind` `--value` `--pitch` `--mark` `--lyrics` `--out-of-range` `--text` `--bpm` `--tempo` `--in` | find any element: every kind by its name, such as slur, dyn or key, or notes by a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
 | `summary` | `file` `[part]` | range, note counts, empty bars and dynamics per part |
 | `tag` | `file` `name` `[n]` | name a version (default: the current one) |
 | `blame` | `file` `[bars]` | the last version that changed each bar |
