@@ -8,7 +8,8 @@
 
 The project is a ZIP archive written atomically. A batch that changes the score creates one
 version. Copying to the clipboard can save the project without creating a version. A dry run
-leaves the file untouched. See `src/clefcore/history/project.py`.
+leaves the file untouched. Programs that change the same project at the same moment do not lose each other's changes: an operation that
+finds the file changed since it read it starts again from the new state. On Windows a very small interval remains in which this is not seen. A read-only file is refused. See `src/clefcore/history/project.py`.
 
 ```text
 song.clef
@@ -27,7 +28,7 @@ song.clef
 
 | Entry | Holds |
 |:---|:---|
-| `manifest.json` | the format and the clefcore version that wrote it |
+| `manifest.json` | the format, the clefcore version that wrote it, and `needs`, the first version that can open it, when an earlier one cannot |
 | `score.json` | the current score, clefcore/1 |
 | `history/index.json` | one record per version: number, time, author (`user`, `agent:NAME`), message, touched bars, the commands, the score's hash |
 | `history/chunk-NNNN.json` | up to 50 versions each: the full score at the first one, then one RFC 6902 patch per version, in clefcore/2 |
@@ -92,32 +93,30 @@ each other exactly. `clefcore export song.clef song.cleft` writes a `.cleft` fil
 `clefcore import song.cleft new.clef` reads it back identically.
 
 What an import keeps without understanding it is under `kept` in each part, apart from the music: `notes` gives the
-elements of notes, rests and chord symbols by id, and `places` those between the notes. A version that does not know `kept` reads
-the rest of the score as it is.
+elements of notes, rests and chord symbols by id, and `places` those between the notes.
 
 ## Compatibility
 
-These rules apply to the alpha and beta series. Back up projects before upgrading.
+Back up projects before upgrading.
 
 **Supported files.** Each version reads the projects and `.cleft` files written by every version
 published on PyPI since 0.1.0a1, with the same notes, ids, history and tags. Files from
 unpublished builds are outside this guarantee. The test suite keeps projects written by each
 published version, together with the notes and ids that version read from them.
 
-**Newer files.** An earlier version may refuse a file that uses notation added later. For example,
-0.1.0a1 reports the history as damaged when a project from 0.1.0a2 holds open excerpt ties,
-and versions before percussion do so for a part with a drum. The
-file is intact: open it with the version that wrote it or a later one. A project whose format
-number is unknown is refused before anything is written.
+**Newer files.** A project from a later version opens as long as this version knows everything in its score. Otherwise it
+is refused, because the next save would lose what is not known. The message says which version to install, and
+the file does not change. A later version can also write `needs` in the manifest, the first version that can open the project.
+Versions up to 0.3.0a1 do not check this: they may report such a file as damaged, or leave out what they do not know when they
+save. A project whose format number is unknown is refused before anything is written.
 
 **Migration.** Opening a project never rewrites it. The next saved version uses the current format
 and keeps earlier history as it was. `clefcore upgrade` rewrites older history chunks on request. It
 checks every version against its hash, keeps ids and tags, and changes nothing when repeated.
 A change that needs any other migration gets a new format number and an explicit command.
 
-**Deprecation.** Commands, options and Python or MCP names may change before 1.0. The changelog
-lists each removal or rename with its replacement. Where both can coexist, the old name keeps
-working for at least one published version.
+**Deprecation.** Commands, options and Python or MCP names may change. The changelog
+lists each removal or rename with its replacement.
 
 Related: [Model](Model.md), [Bar text](Bar-text.md).
 

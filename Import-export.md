@@ -102,7 +102,7 @@ channel 10. Humdrum export refuses percussion.
 A MusicXML file can hold elements that the score has no place for: bowings, strings, bracket lines, fret diagrams, a
 delayed turn, the slash of a turn, a slur that starts or ends on a rest, or elements of a later version of the format. Import keeps them beside the notes,
 rests, chord symbols and places they stand at, and MusicXML export writes them back. They are not music to
-Clefcore: `view FILE text` and `describe` give their names, playback ignores them, and MIDI and kern do not have them.
+Clefcore: `view FILE notation` and `describe` give their names, playback ignores them, and MIDI and kern do not have them.
 
 They move with their notes in edits, copies, merges and joins. Some no longer make sense after a change, and are dropped:
 
@@ -203,7 +203,7 @@ Then `clefcore proof lines.clef lines.pdf --engine musescore` draws two lines of
 
 ## Multiple movements in compressed MusicXML
 
-Export to `.mxl` to keep movement boundaries. Each movement has its own file
+Export to `.mxl` to keep movement boundaries. A plain MusicXML file holds all the bars as one piece, without the titles of the movements. Each movement has its own file
 and local numbering. Bars preceding the first heading travel in a separate
 unnumbered prelude. Import reads the archive in manifest order and restores
 global bar addresses. Only score files inside the archive are supported.

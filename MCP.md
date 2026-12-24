@@ -35,7 +35,8 @@ Without arguments it returns the whole guide. The guide and the errors name tool
 arguments, not command-line options.
 `new`, `open` or `import` selects the project for the session. Paths refer
 to the server's filesystem. Subsequent project tools use that selection.
-Edits are saved to the project file. Use `write` for bar text and `edit`
+Edits are saved to the project file. The server keeps the project in memory while the file does not change, and reads it again when
+another program has changed it. Use `write` for bar text and `edit`
 for an atomic list of commands. Inspect `show` and `check` afterward.
 
 ## Minimal protocol example
@@ -119,7 +120,7 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `undo` | — | — |
 | `redo` | — | — |
 | `merge` | `base` (string), `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `strict` (boolean), `keep_signs` (boolean), `message` (string) |
-| `invert` | `version` (integer) | `output` (string), `dry_run` (boolean), `message` (string) |
+| `revert` | `version` (integer) | `output` (string), `dry_run` (boolean), `message` (string) |
 | `join` | `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `keep_signs` (boolean), `message` (string) |
 | `overlay` | `a` (string), `b` (string) | `output` (string), `align` (string), `dry_run` (boolean), `message` (string) |
 | `find` | — | `pattern` (string), `kind` (string), `value` (string), `pitch` (string), `mark` (string), `lyrics` (string), `out_of_range` (boolean), `text` (string), `bpm` (string), `tempo` (string), `range` (string) |
