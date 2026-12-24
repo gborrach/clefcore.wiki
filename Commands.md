@@ -5,7 +5,8 @@
 <!-- /nav -->
 
 Pass each edit as one quoted argument to `clefcore edit`. Commands in a batch run in order.
-Clefcore validates the result before saving one new version.
+Clefcore validates the result before saving one new version. A command that cannot be read, or that has a word or an option it
+has no use for, is refused with the reason, and then none of the batch is saved.
 
 ```bash
 clefcore new phrase.clef --parts violin --bars 2
@@ -16,6 +17,23 @@ clefcore show phrase.clef
 The tables below use the same catalog as `clefcore guide`. Each example assumes a score
 with the named parts, voices and bars. For example, `piano.R1/b2.3` means beat 3 in bar 2,
 right hand, voice 1 of the piano. See [Bar text](Bar-text.md) for note syntax.
+
+The commands about how a note looks or is played take a passage where they take a note:
+
+<div align="center">
+
+| Passage | Example |
+|:---|:---|
+| whole bars of a voice, a staff, a part or the score | `stem R1/b1-b4 up`, `velocity violin/b1-b8 90` |
+| from a note to a note, both included | `mark R1/b1.3-b2.2 stacc` |
+| the notes of one pitch | `color b1-b8:F#5 #C00000` |
+
+</div>
+
+They are `mark`, `unmark`, `ornament`, `stem`, `place`, `color`, `point`, `size`, `cross-staff`, `position`, `fingering`, `velocity`,
+`notehead`, `courtesy`, and `remove` with these kinds. Rests, grace notes and notes that cannot have the sign, such as a whole note for `stem`,
+are passed over. When no note can have it, the command is refused. `b5` alone is the first beat of the bar, except for `size` and `cross-staff`:
+write `b5-b5` for the whole bar.
 
 Project operations such as `find`, `summary`, `undo` and `redo` run directly.
 Try `clefcore find phrase.clef --pitch C` or `clefcore summary phrase.clef`.
@@ -95,7 +113,7 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | breath mark, caesura | `breath b4.4`, `caesura b8.4` (after that note or rest); other shapes: `breath b4.4 tick` (tick, upbow, salzedo), `caesura b8.4 thick` (thick, short, curved, single); in a bar: `breath`, `breath-tick`, `caes`, `caes-thick` |
 | harmonic | `harmonic b2.1` (the small circle, on the sounding note), `harmonic b2.1 artificial` (a diamond a fourth above, heard two octaves up), `harmonic b2.1 off`; in a bar: `harm`, `A4+D5/diamond`; a diamond alone changes only the note head |
 | let ring | `lv b2.1` (a tie into nothing; also `let-ring b2.1`); in a bar: `lv` |
-| stem | `stem b3.1 up` (up, down, none, double); it stays when the pitch changes; `stem b3.1 auto`: as the drawing program decides |
+| stem | `stem b3.1 up` (up, down, none, double), `stem R1/b1-b4 up` for every note of a passage; it stays when the pitch changes; `stem b3.1 auto`: as the drawing program decides |
 | side of a sign or line | `place b3.1 stacc below`, `place dyn b1.1 above`, `place slur b1.1 below`, `place d000024 above`, `place b3.1:E5 tie above`, `place b3.1 fingering below`, `place b4.1 tuplet above`; `auto`: the usual side |
 | kind of line | `line slur b1.1 dashed` (solid, dashed, dotted, wavy; slurs, hairpins, glissandos, slides), `line slur b1.1 auto`; `line pedal b1.1 signs` (line, signs: Ped. and a star, sign: Ped. alone, sign-line) |
 | colour | `color b3.1 #C00000`, `color b3.1:E5 #C00000`, `color dyn b1.1 #0000C0`, `color b3.1 auto` |
@@ -103,6 +121,7 @@ stops before the added rest. Later bars and tempo changes move with the music.
 | tuplet number | `tuplet-number b4.1 none` (none, actual: 3, both: 3:2), `tuplet-note b4.1 actual` (a note value beside it), `auto` |
 | font and frame of words | `font text b1.1 italic` (bold, italic, bold-italic), `frame text b1.1 rectangle` (or circle and others), `auto` |
 | notes on the other staff | `cross-staff L/b3.2 yes` (in a part with two staves the note stays in its voice, with its beam and tuplet, and is drawn on the other staff; an address, or a range such as `L/b3-b4`), `cross-staff L/b3.2 auto` |
+| rests | `rest R2/b1.2 hidden` (not printed, for one that only fills its voice), `rest R2/b1-b8 hidden` (every rest of a passage), `rest R2/b1-b8 shown`; in a bar: `s/4`, or `S` for the whole bar |
 | small notes | `size b5 small` (notes that are drawn small and played, as in a cadenza; an address, or a range), `size b5 auto` |
 | direction of a marcato | `point b3.1 down`, `point b3.1 auto` |
 | fingering | `fingering b3.1:C5 2`, `fingering b3.1 off`; in a bar: `C5^2` |

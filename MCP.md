@@ -120,8 +120,8 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `apply_structure` | — | `reference` (string), `dry_run` (boolean) |
 | `check` | — | — |
 | `repair` | — | `codes` (string), `dry_run` (boolean), `message` (string) |
-| `render` | `output` (string) | `bars` (string), `parts` (string), `version` (integer), `engine` (string) |
-| `proof` | `output` (string) | `parts` (string), `version` (integer), `engine` (string) |
+| `render` | `output` (string) | `bars` (string), `parts` (string), `version` (integer), `engine` (string), `staff_size` (number) |
+| `proof` | `output` (string) | `parts` (string), `version` (integer), `engine` (string), `staff_size` (number) |
 | `export` | `output` (string) | `format` (string), `parts` (string), `each` (boolean), `unfold` (boolean), `as_written` (boolean), `without_ornaments` (boolean), `without_fermatas` (boolean), `bars` (string), `ties` (boolean) |
 | `log` | — | `limit` (integer) |
 | `diff` | `a` (integer) | `b` (integer) |
@@ -130,7 +130,7 @@ See [CLI](CLI.md), [Commands](Commands.md) and [Bar text](Bar-text.md).
 | `redo` | — | — |
 | `merge` | `base` (string), `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `strict` (boolean), `keep_signs` (boolean), `message` (string) |
 | `revert` | `version` (integer) | `output` (string), `dry_run` (boolean), `message` (string) |
-| `join` | `a` (string), `b` (string) | `output` (string), `dry_run` (boolean), `keep_signs` (boolean), `message` (string) |
+| `join` | `a` (string), `b` (string) | `more` (string[]), `output` (string), `dry_run` (boolean), `keep_signs` (boolean), `message` (string) |
 | `overlay` | `a` (string), `b` (string) | `output` (string), `align` (string), `dry_run` (boolean), `message` (string) |
 | `find` | — | `pattern` (string), `kind` (string), `value` (string), `pitch` (string), `mark` (string), `lyrics` (string), `out_of_range` (boolean), `text` (string), `bpm` (string), `tempo` (string), `range` (string) |
 | `summary` | — | `part` (string) |

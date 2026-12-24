@@ -101,8 +101,8 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `apply-structure` | `file` `[reference]` `--dry-run` `--author` | copy keys, meters, tempo and rehearsal marks, repeats, voltas, jumps and part groups from a reference with the same bars (default: the stored reference) |
 | `check` | `file` | validate the score |
 | `repair` | `file` `[codes]` `--dry-run` `--message` `-m` `--author` | preview or apply targeted repairs for score diagnostics |
-| `render` | `file` `output` `--bars` `--parts` `--at` `--engine` | draw bars as SVG or PNG with Verovio (the [render] extra), where note heads keep their ids in SVG, or with MuseScore |
-| `proof` | `file` `output` `--parts` `--at` `--engine` | the whole score as A4 pages: one PDF, or one PNG or SVG a page, with Verovio (the [render] extra) or MuseScore |
+| `render` | `file` `output` `--bars` `--parts` `--at` `--engine` `--staff-size` | draw bars as SVG or PNG with Verovio (the [render] extra), where note heads keep their ids in SVG, or with MuseScore |
+| `proof` | `file` `output` `--parts` `--at` `--engine` `--staff-size` | the whole score as A4 pages: one PDF, or one PNG or SVG a page, with Verovio (the [render] extra) or MuseScore |
 | `export` | `file` `output` `--format` `--parts` `--each` `--unfold` `--as-written` `--without-ornaments` `--without-fermatas` `--bars` `--ties` | export the score or some of its parts; formats: musicxml, mxl, midi, kern, cleft, mei (by extension or --format) |
 | `log` | `file` `--limit` | list versions, newest first |
 | `diff` | `file` `a` `[b]` | bars and marks that differ between versions a and b (default: current) |
@@ -111,7 +111,7 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `redo` | `file` `--author` | go forward again after undo |
 | `merge` | `base` `a` `b` `--output` `--dry-run` `--strict` `--keep-signs` `--message` `-m` `--author` | merge two descendants of one score bar by bar, reporting conflicts |
 | `revert` | `file` `version` `--output` `--dry-run` `--message` `-m` `--author` | undo every change made after a version, here or in another project |
-| `join` | `a` `b` `--output` `--dry-run` `--keep-signs` `--message` `-m` `--author` | join two independent scores end to end, the second following the first |
+| `join` | `a` `b` `[more]` `--output` `--dry-run` `--keep-signs` `--message` `-m` `--author` | join independent scores end to end, each following the one before |
 | `overlay` | `a` `b` `--output` `--align` `--dry-run` `--message` `-m` `--author` | overlay two independent scores as separate parts on one shared timeline |
 | `find` | `file` `[pattern]` `--kind` `--value` `--pitch` `--mark` `--lyrics` `--out-of-range` `--text` `--bpm` `--tempo` `--in` | find any element: every kind by its name, such as slur, dyn or key, or notes by a pattern such as "C5 1/4; D5 1/4" (a pitch without octave matches every octave), pitch, mark, lyrics, range violations, text, BPM or tempo labels |
 | `summary` | `file` `[part]` | range, note counts, empty bars and dynamics per part |
