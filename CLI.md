@@ -21,7 +21,8 @@ clefcore export song.clef song.musicxml
 
 Use `clefcore guide --list` to see every operation and edit command in one line each, and
 `clefcore guide NAME` for the options, accepted values and examples of one of them, such as
-`clefcore guide export` or `clefcore guide slur`. Add `--json` for structured data.
+`clefcore guide export` or `clefcore guide slur`. A word for what you want works too: `clefcore guide staccato` explains
+`mark`, and `clefcore guide hairpin` lists the entries that speak of hairpins. Add `--json` for structured data.
 `clefcore help COMMAND` shows the same page as `clefcore COMMAND --help`. `clefcore guide`
 prints everything, including [bar text](Bar-text.md) and [edit commands](Commands.md). A
 misspelled name returns the closest matches and the query to run next. Project commands
@@ -121,7 +122,7 @@ mark optional positional arguments. Use `clefcore --version` to check the instal
 | `flatten` | `file` `output` `--author` | write a new project with the current score as version 0, without the history |
 | `instruments` | — | list instrument names for --parts and `add instrument` |
 | `help` | `[topic]` | Show the options of a command, or the syntax of an edit command |
-| `mcp` | — | Start the [MCP server](MCP.md) over stdio |
+| `mcp` | `--all-tools` | Start the [MCP server](MCP.md) over stdio; with `--all-tools` it lists every tool from the start |
 
 </div>
 
